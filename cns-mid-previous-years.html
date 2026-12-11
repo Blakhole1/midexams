@@ -990,7 +990,7 @@ window.addEventListener('load', function(){
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
     toast.textContent = 'تم اضافة اسئلة VIP';
-    lobby.parentNode.insertBefore(toast, lobby);
+    lobby.insertBefore(toast, lobby.firstChild);
     setTimeout(function(){
       toast.classList.add('is-fading');
       setTimeout(function(){ toast.remove(); }, 600);
