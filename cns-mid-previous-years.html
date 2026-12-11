@@ -930,19 +930,23 @@ document.addEventListener("keydown", e => {
 initLobby();
 </script>
 <script>
-(function(){
-  try{
-    fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years',{mode:'no-cors',cache:'no-store'}).catch(function(){});
-    var seen = false;
-    try{ seen = !!localStorage.getItem('abacus-cns-mid-previous-years-unique'); }catch(e){}
-    if(!seen){
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    (function(){
       try{
-        fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years-unique',{mode:'no-cors',cache:'no-store'}).catch(function(){});
-        try{ localStorage.setItem('abacus-cns-mid-previous-years-unique','1'); }catch(e){}
+        fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+        var seen = false;
+        try{ seen = !!localStorage.getItem('abacus-cns-mid-previous-years-unique'); }catch(e){}
+        if(!seen){
+          try{
+            fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years-unique',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+            try{ localStorage.setItem('abacus-cns-mid-previous-years-unique','1'); }catch(e){}
+          }catch(e){}
+        }
       }catch(e){}
-    }
-  }catch(e){}
-})();
+    })();
+  }, 1200);
+});
 </script>
 </body>
   </html>
