@@ -933,6 +933,14 @@ initLobby();
 (function(){
   try{
     fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+    var seen = false;
+    try{ seen = !!localStorage.getItem('abacus-cns-mid-previous-years-unique'); }catch(e){}
+    if(!seen){
+      try{
+        fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/cns-mid-previous-years-unique',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+        try{ localStorage.setItem('abacus-cns-mid-previous-years-unique','1'); }catch(e){}
+      }catch(e){}
+    }
   }catch(e){}
 })();
 </script>
