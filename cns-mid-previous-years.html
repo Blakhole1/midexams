@@ -483,7 +483,7 @@
     .q-stem { font-size: 1rem; }
   }
 
-/* One-time VIP notice */
+/* Permanent VIP notice */
 #vipNoticeToast {
   display: block;
   width: fit-content;
@@ -500,11 +500,7 @@
   text-align: right;
   direction: rtl;
   box-shadow: 0 8px 24px rgba(0,0,0,.24);
-  opacity: 1;
-  transition: opacity .6s ease;
-  pointer-events: none;
 }
-#vipNoticeToast.is-fading { opacity: 0; }
 </style>
 </head>
 <body>
@@ -519,6 +515,7 @@
 
   <!-- TOPIC SELECTOR LOBBY -->
   <div id="lobbyView">
+    <div id="vipNoticeToast">تم اضافة اسئلة VIP</div>
     <div class="controls-bar">
       <div class="selection-summary">
         Selected Questions: <span id="selectedCount">0</span> / 409
@@ -968,33 +965,6 @@ window.addEventListener('load', function(){
         }
       }catch(e){}
     })();
-  }, 1200);
-});
-</script>
-<script>
-window.addEventListener('load', function(){
-  setTimeout(function(){
-    var lobby = document.getElementById('lobbyView');
-    var quizView = document.getElementById('quizView');
-    if(!lobby || getComputedStyle(lobby).display === 'none' ||
-       (quizView && getComputedStyle(quizView).display !== 'none')) return;
-
-    var key = 'vip-notice-seen';
-    var seen = false;
-    try{ seen = !!localStorage.getItem(key); }catch(e){}
-    if(seen) return;
-    try{ localStorage.setItem(key, '1'); }catch(e){}
-
-    var toast = document.createElement('div');
-    toast.id = 'vipNoticeToast';
-    toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
-    toast.textContent = 'تم اضافة اسئلة VIP';
-    lobby.insertBefore(toast, lobby.firstChild);
-    setTimeout(function(){
-      toast.classList.add('is-fading');
-      setTimeout(function(){ toast.remove(); }, 600);
-    }, 4400);
   }, 1200);
 });
 </script>
