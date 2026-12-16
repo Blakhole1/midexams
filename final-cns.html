@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNS Module — Final Exam Interactive MCQ Bank</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --phys: #38bdf8;
+    --anat: #a78bfa;
+    --hist: #34d399;
+    --mid58: #8B1A2B;
+    --mid58-edge: #A31F34;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --bad: #ef4444;
+    --bad-bg: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  header.topbar {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  /* LOBBY / TOPIC SELECTOR */
+  #lobbyView { display: block; }
+  #quizView { display: none; }
+
+  .controls-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .selection-summary {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .selection-summary span {
+    color: var(--primary);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--primary); color: #fff; }
+  button.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: transparent;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  button.danger {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+  button.success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+
+  .options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.88rem;
+  }
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-label input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+  }
+
+  .subject-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .subject-header {
+    padding: 15px 20px;
+    background: rgba(15, 23, 42, 0.45);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .subject-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.phys { background: var(--phys); }
+  .dot.anat { background: var(--anat); }
+  .dot.hist { background: var(--hist); }
+  .dot.mid58 { background: var(--mid58); }
+  .subject-card.tile-mid58 { border-color: var(--mid58-edge); }
+  .subject-card.tile-mid58 .subject-header {
+    background: rgba(139, 26, 43, 0.35);
+    border-bottom-color: var(--mid58-edge);
+  }
+
+  .lessons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
+    padding: 16px 20px;
+  }
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .lesson-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .lesson-item.checked {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.11);
+  }
+  .lesson-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .lesson-left input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--primary);
+    pointer-events: none;
+  }
+  .lesson-name {
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lesson-num {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: block;
+  }
+  .q-count-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .lesson-item.checked .q-count-pill {
+    background: var(--primary);
+    color: #0f172a;
+  }
+
+  /* QUIZ VIEW */
+  .quiz-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .stats-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .stat-box {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .stat-box.ok { color: var(--ok); }
+  .stat-box.bad { color: var(--bad); }
+
+  .progress-wrap {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    transition: width 0.25s ease;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 0.82rem;
+  }
+  .q-tag {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--primary);
+  }
+  .q-stem {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.09);
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: #dcfce7;
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--ok);
+    color: #052e16;
+  }
+  .opt-btn.wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+    color: #fee2e2;
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .feedback-banner {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback-banner.ok {
+    display: block;
+    background: var(--ok-bg);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #86efac;
+  }
+  .feedback-banner.bad {
+    display: block;
+    background: var(--bad-bg);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .nav-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .q-navigator {
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .q-navigator-title {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .q-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .q-dot {
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-dot.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+  .q-dot.ans-ok { background: var(--ok-bg); border-color: var(--ok); color: #86efac; }
+  .q-dot.ans-bad { background: var(--bad-bg); border-color: var(--bad); color: #fca5a5; }
+
+  #summaryCard {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  #summaryCard h2 { font-size: 1.45rem; margin-bottom: 8px; }
+  .score-big {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 10px 0;
+  }
+
+  @media (max-width: 600px) {
+    .q-card { padding: 16px; }
+    .q-stem { font-size: 1rem; }
+  }
+
+  /* ---- Final page additions: persistent progress ---- */
+  .progress-overview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .po-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .po-text { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .po-text b { color: var(--primary); font-size: 1.05rem; font-weight: 800; }
+  .po-note { font-size: 0.78rem; color: var(--muted); }
+  .subj-badge { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .subject-progress {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    color: var(--muted);
+  }
+  .subject-progress.done { color: #86efac; background: var(--ok-bg); }
+  .lesson-item.completed { border-color: rgba(34, 197, 94, 0.5); }
+  .lesson-item.completed.checked { background: rgba(34, 197, 94, 0.1); border-color: var(--ok); }
+  .lesson-item.completed .q-count-pill {
+    background: var(--ok-bg);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+  .lesson-item.completed.checked .q-count-pill { background: var(--ok); color: #052e16; }
+  .done-tag {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #86efac;
+    margin-left: 4px;
+  }
+  .stat-box.answered { color: var(--primary); }
+
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <h1>CNS Module &mdash; Final Exam MCQ Bank</h1>
+      <p>Zagazig University &bull; Faculty of Medicine &bull; 58th Batch (Physiology, Anatomy &amp; Histology)</p>
+    </div>
+    <div class="badge-pill" id="bankBadge">Total Bank: 376 MCQs &bull; 46 Lessons</div>
+  </header>
+
+  <!-- LOBBY -->
+  <div id="lobbyView">
+    <div class="progress-overview">
+      <div class="po-row">
+        <div class="po-text" id="overallText">Overall: <b>0</b> / 376 answered</div>
+        <div class="btn-group">
+          <button type="button" class="primary" id="resumeBtn" style="display:none;" onclick="resumeQuiz()">Resume Quiz</button>
+          <button type="button" class="danger" id="clearBtn" onclick="clearAllProgress()">Clear All Progress</button>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-bottom:0;">
+        <div class="progress-bar" id="overallBar"></div>
+      </div>
+      <div class="po-note">Progress is saved automatically on this device (selected lessons, every answer, and your place), so you can close the page and pick up where you stopped.</div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="selection-summary">
+        Selected Questions: <span id="selectedCount">0</span> / 376
+      </div>
+      <div class="btn-group">
+        <button type="button" id="selectAllBtn" onclick="selectAll(true)">Select All (376)</button>
+        <button type="button" onclick="selectAll(false)">Clear All</button>
+        <button type="button" class="primary" id="startBtn" onclick="startQuiz()" disabled>Start Quiz &rarr;</button>
+      </div>
+    </div>
+
+    <div class="options-row">
+      <label class="toggle-label">
+        <input type="checkbox" id="shuffleQuestions">
+        <span>Shuffle Questions Order</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="shuffleOptions">
+        <span>Shuffle Choices (A/B/C/D)</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="autoAdvance">
+        <span>Auto-advance on Correct Answer</span>
+      </label>
+    </div>
+
+    <div id="subjectsContainer"></div>
+  </div>
+
+  <!-- QUIZ VIEW -->
+  <div id="quizView">
+    <div class="quiz-header">
+      <div class="btn-group">
+        <button type="button" onclick="backToLobby()">&larr; Change Topics</button>
+        <button type="button" onclick="restartCurrent()">Restart</button>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-box" id="qCounter">Q 1 / 1</div>
+        <div class="stat-box answered" id="answeredCounter">Answered: 0 / 1</div>
+        <div class="stat-box ok" id="okCounter">Correct: 0</div>
+        <div class="stat-box bad" id="badCounter">Wrong: 0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="summaryCard">
+      <h2>Quiz Completed!</h2>
+      <div class="score-big" id="finalScoreText">0%</div>
+      <p id="finalDetailText" style="color: var(--muted); margin-bottom: 18px;"></p>
+      <div class="btn-group" style="justify-content: center;">
+        <button type="button" class="danger" id="retryWrongBtn" onclick="retryWrongOnly()">Practice Wrong Answers Only</button>
+        <button type="button" onclick="restartCurrent()">Restart Same Topics</button>
+        <button type="button" class="primary" onclick="backToLobby()">Select New Topics</button>
+      </div>
+    </div>
+
+    <div class="q-card" id="questionCard">
+      <div class="q-meta">
+        <span class="q-tag" id="qTopicTag">Physiology &bull; Lesson 1</span>
+        <span style="color: var(--muted); font-weight: 600;" id="qOrigRef">Lesson Q#1</span>
+      </div>
+      <div class="q-stem" id="qStem"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="feedback-banner" id="feedbackBanner"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button type="button" id="prevBtn" onclick="goQuestion(-1)">&larr; Previous</button>
+      <div class="btn-group">
+        <button type="button" class="success" id="finishBtn" onclick="showSummary()">Finish &amp; View Score</button>
+        <button type="button" class="primary" id="nextBtn" onclick="goQuestion(1)">Next &rarr;</button>
+      </div>
+    </div>
+
+    <div class="q-navigator">
+      <div class="q-navigator-title">Question Navigator (Keyboard: A&ndash;F to answer, &larr;/&rarr; to navigate)</div>
+      <div class="q-dots" id="qDots"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS_DB = [{"id":"FIN_Q1","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":1,"stem":"Which one of the following values represents number of central synapses in a reflex with a central delay of 1 msec?","options":{"A":"2 synapses","B":"4 synapses","C":"6 synapses","D":"8 synapses"},"answer":"A"},{"id":"FIN_Q2","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":2,"stem":"Which one of the following represents exaggeration of a reflex after its temporary inhibition by a stronger one?","options":{"A":"Successive spinal induction","B":"Reciprocal innervation","C":"After discharge","D":"Rebound"},"answer":"D"},{"id":"FIN_Q3","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":3,"stem":"Area of subliminal fringe has which feature?","options":{"A":"Receives many terminals (collaterals)","B":"Centrally located in the excitation field","C":"Its stimulation develops excitatory post synaptic potential","D":"Its overlap with that of a neighboring neuron causes occlusion"},"answer":"C"},{"id":"FIN_Q4","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":4,"stem":"In comparison to motor tetanus, reflex tetanus is characterized by which of the following?","options":{"A":"Produced by maximal stimulation of efferent nerve","B":"Rapid rise of contraction to a maximum","C":"Latent period is of shorter duration","D":"Fatigue is one of its characters"},"answer":"D"},{"id":"FIN_Q5","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":5,"stem":"Extent of reflex response depends on the intensity of the stimulus. This explains which reflex property?","options":{"A":"Specificity","B":"Irradiation","C":"After discharge","D":"Reciprocal innervation"},"answer":"B"},{"id":"FIN_Q6","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":6,"stem":"About Central delay of the reflexes, which of the following is best describing it?","options":{"A":"Is the time between application of stimulus and response","B":"Is longer in the withdrawal reflex than in the stretch reflex","C":"In polysynaptic reflex, central delay is equal to synaptic delay","D":"Is due to presence of inhibitory interneurons in the reflex pathway."},"answer":"B"},{"id":"FIN_Q7","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":7,"stem":"Crossed extensor reflex is representing which of the following properties?","options":{"A":"Fatigue","B":"Irradiation","C":"After discharge","D":"Subliminal fringe"},"answer":"B"},{"id":"FIN_Q8","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":8,"stem":"Reflex fatigue is characterized by which of the following?","options":{"A":"Increased by depressant drugs","B":"Decreased by ischemia and hypoxia.","C":"First site undergo fatigue is the receptor.","D":"Caused by accumulation of chemical transmitters in synapse"},"answer":"A"},{"id":"FIN_Q9","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":9,"stem":"About total reflex time, which of the following is best describing it?","options":{"A":"In monosynaptic reflex equal to 0.2 m/s.","B":"In polysynaptic reflex al equal to synaptic delay","C":"Is shorter in the withdrawal reflex than in the stretch reflex","D":"Is the time between application of stimulus until appearance of response."},"answer":"D"},{"id":"FIN_Q10","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":10,"stem":"Reflex fatigue characterized by which of the following?","options":{"A":"Decreased by depressant drugs","B":"Decreased by ischemia and hypoxia.","C":"First site undergoes fatigue is the receptor.","D":"Caused by exhaustion of chemical transmitters in synapse"},"answer":"D"},{"id":"FIN_Q11","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":11,"stem":"Which of the following characterizes reflex tetanus?","options":{"A":"Phenomenon of after discharge is shown","B":"All motor units contract at the same time.","C":"Muscle tension rises rapidly to its maximum.","D":"The latent period is short."},"answer":"A"},{"id":"FIN_Q12","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":12,"stem":"Which of the following describes after discharge?","options":{"A":"Is the gradual activation of efferent neurons when afferent neurons are maximally stimulated.","B":"is prolonged response of efferent neuron after stoppage of afferent stimulation.","C":"Is carried out by simultaneous stimulation of the 2 presynaptic input fibers.","D":"Is the augmentation of a reflex by another reflex."},"answer":"B"},{"id":"FIN_Q13","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":13,"stem":"Which of the following is considered a reflex property?","options":{"A":"Occlusion results when overlap occurs in discharge zone of excitation field.","B":"Subliminal fringe zone of excitation field includes neurons whose excitability can be raised to threshold value to discharge action. Potential.","C":"Overlap in the subliminal fringe zone of two afferent neurons leads to decrease in number of discharging efferent cells.","D":"Neurons in the peripheral part of excitation field receive a larger number of synaptic knobs than central part"},"answer":"A"},{"id":"FIN_Q14","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":14,"stem":"Which of the following describes facilitation?","options":{"A":"Occurs due to overlap in the discharge zone of excitation field.","B":"Increase in response caused by repetition of a reflex in a short time interval.","C":"The response developed by simultaneous stimulation of the 2 presynaptic input fibres is more than the sum of stimulation of each separately.","D":"Exaggeration of a reflex after its temporary inhibition by another stronger reflex"},"answer":"C"},{"id":"FIN_Q15","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":15,"stem":"Which one of the following is important in terminating epileptic seizures (stops it)?","options":{"A":"After discharge.","B":"Synaptic delay (Central delay).","C":"Irradiation.","D":"Fatigue of synaptic transmission"},"answer":"D"},{"id":"FIN_Q16","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":16,"stem":"Parallel circuits cause which one of the following reflex properties?","options":{"A":"Successive spinal induction","B":"After discharge.","C":"Recruitment.","D":"Rebound"},"answer":"B"},{"id":"FIN_Q17","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":17,"stem":"In flexor withdrawal reflexes, contraction of flexor muscles is associated with reciprocal inhibition of which of the following muscles?","options":{"A":"Synergistic flexor muscles.","B":"Contralateral extensor muscles","C":"Ipsilateral extensor muscles.","D":"Both contralateral flexor and extensor muscles"},"answer":"C"},{"id":"FIN_Q18","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":18,"stem":"178- Reflex tetanus shows:","options":{"A":"After-discharge phenomenon","B":"Simultaneous motor unit contraction","C":"Rapid muscle tension rise","D":"Short latent period"},"answer":"A"},{"id":"FIN_Q19","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":19,"stem":"Crossed extensor reflex is:","options":{"A":"Monosynaptic","B":"Shows reciprocal innervation","C":"Has 0.5 msec latent period","D":"Shorter after-discharge than flexor withdrawal"},"answer":"B"},{"id":"FIN_Q20","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":20,"stem":"The ability of stronger stimuli to produce wider range of reflex responses depends upon","options":{"A":"Presence of reverberating circuits in reflex pathway.","B":"Presence of parallel-chain circuits in reflex pathway.","C":"Convergence of interneurons.","D":"Divergence of interneurons."},"answer":"D"},{"id":"FIN_Q21","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":21,"stem":"After-discharge of reflex \u2026\u2026\u2026\u2026..","options":{"A":"increase the magnitude of the reflex responses.","B":"delays the onset of fatigue of reflex responses.","C":"involves interneuron circuits.","D":"depends upon spatial summation"},"answer":"C"},{"id":"FIN_Q22","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":22,"stem":"The discharge zone is","options":{"A":"The area receive a smaller number of synaptic knobs.","B":"The area when reach threshold discharges impulse.","C":"The peripheral part of excitation field."},"answer":"B"},{"id":"FIN_Q23","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":23,"stem":"Rebound is \u2026\u2026..","options":{"A":"A condition in which a reflex facilitates a subsequent reflex.","B":"Gradual decrease in reflex response by repeated stimulation.","C":"Exaggeration of a reflex after its temporary inhibition.","D":"None of the above"},"answer":"C"},{"id":"FIN_Q24","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":24,"stem":"Facilitation occurs..........","options":{"A":"Due to overlap of discharge zone.","B":"Due to overlap of subliminal fringe.","C":"When simultaneous stimulation of 2 presynaptic fibers is less than sum of stimulation of each separately.","D":"When two afferent neurons are overlapped in the centrally located neurons of their excitation field."},"answer":"B"},{"id":"FIN_Q25","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":25,"stem":"Motor tetanus \u2026\u2026\u2026..","options":{"A":"Results from stimulation of sensory nerve to the muscle","B":"Has longer latent period than reflex tetanus","C":"Rapid rise of tension to maximum","D":"Show after discharge"},"answer":"C"},{"id":"FIN_Q26","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":26,"stem":"Reflex tetanus \u2026\u2026\u2026\u2026\u2026\u2026.","options":{"A":"Show after discharge","B":"All motor unit contract at same time","C":"Tension in muscle rise rapidly","D":"Short latent period"},"answer":"A"},{"id":"FIN_Q27","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":27,"stem":"The only reflex which does not follow reciprocal innervation is \u2026\u2026\u2026\u2026.","options":{"A":"Flexor withdrawal reflex","B":"Biceps reflex","C":"Positive supporting reflex","D":"Crossed extensor reflex"},"answer":"C"},{"id":"FIN_Q28","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":28,"stem":"Augmentation of a reflex by another reflex .......","options":{"A":"Rebound","B":"After discharge","C":"Recruitment","D":"Successive spinal induction"},"answer":"D"},{"id":"FIN_Q29","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":1,"lesson_title":"Properties of Nervous Reflexes","q_num":29,"stem":"Exaggeration of a reflex after its temporary inhibition by another stronger one","options":{"A":"Rebound","B":"After discharge","C":"Recruitment","D":"Successive spinal induction"},"answer":"A"},{"id":"FIN_Q30","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":2,"lesson_title":"Spinal Reflexes","q_num":1,"stem":"Babinski sign during the recovery stage is associated with which type of reflex?","options":{"A":"Deep tendon reflexes","B":"Superficial reflexes","C":"Visceral reflexes","D":"Mass reflexes"},"answer":"B"},{"id":"FIN_Q31","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":2,"lesson_title":"Spinal Reflexes","q_num":2,"stem":"Crossed extensor reflex involves:","options":{"A":"Reflex contraction of the same limb","B":"Extension of the opposite limb","C":"Reflex inhibition of contralateral muscles","D":"Withdrawal reflex"},"answer":"B"},{"id":"FIN_Q32","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":2,"lesson_title":"Spinal Reflexes","q_num":3,"stem":"Philipson's reflex is observed during:","options":{"A":"Flexion of a passive limb","B":"Extension of a passive limb","C":"Reflex contraction of flexor muscles","D":"Flaccid paralysis"},"answer":"A"},{"id":"FIN_Q33","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":1,"stem":"Which one of the following represents the time taken by the impulse to cross the central nervous system in dynamic stretch reflex?","options":{"A":"0.5 msec","B":"1 msec","C":"1.5 msec","D":"2 msec"},"answer":"A"},{"id":"FIN_Q34","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":2,"stem":"Concerning the stretch reflex, all are true Except:","options":{"A":"It is a monosynaptic reflex","B":"It is a spinal reflex","C":"It is responsible for muscle tone","D":"Its receptors are Golgi tendon organs"},"answer":"D"},{"id":"FIN_Q35","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":3,"stem":"Gama motor innervation of muscles spindle produces:","options":{"A":"Contraction of the peripheral region of the spindle fibers","B":"Decreased sensory discharge from the central region of the spindle fiberst","C":"Contraction of the extrafusal muscle fiber.","D":"Relaxation of the peripheral regions of the spindle fibers.+"},"answer":"A"},{"id":"FIN_Q36","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":4,"stem":"The secondary nerve endings:","options":{"A":"Supply nuclear bag only.","B":"Are called annulospiral endings.","C":"Supply nuclear chain only.","D":"Give the dynamic response of stretch reflex."},"answer":"C"},{"id":"FIN_Q37","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":5,"stem":"Which is the cause of muscle spindles stimulation after increased gamma motor neuron discharge:","options":{"A":"Stretch of the extra-fusal muscle fibers.","B":"Stretch of the peripheral regions of the intrafusal fibers.","C":"Strach of the central region of the intrafusal fibers.","D":"Direct stimulation of the sensory fibers innervating muscle spindles."},"answer":"C"},{"id":"FIN_Q38","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":6,"stem":"Conceing the stretch reflex, which of the following statement is correct?","options":{"A":"It is a monosynaptic reflex.","B":"It is a hypothalamic reflex.","C":"It is responsible mainly for voluntary movement.","D":"Its afferent nerve is gamma neuron."},"answer":"A"},{"id":"FIN_Q39","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":7,"stem":"Stretch reflex has several types. Which of the following is a character of inverse stretch reflex?","options":{"A":"Has no interneural circuits.","B":"Increases the possibility of avulsion of the excessively stretched muscle from its bony attachments.","C":"receptor is golgi tendon organ.","D":"Is clinically tested by examining the tendon jerks."},"answer":"C"},{"id":"FIN_Q40","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":8,"stem":"Gama motor innervation of muscle spindle produces\u2026\u2026..","options":{"A":"Contraction of the peripheral region of the spindle fibers","B":"Decreased sensory discharge from the central region of the spindle fibers","C":"Contraction of the extrafusal muscle fiber.","D":"Relaxation of the peripheral regions of the spindle fibers."},"answer":"A"},{"id":"FIN_Q41","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":9,"stem":"Which of the following types of stretch reflex is a polysynaptic one?","options":{"A":"Dynamic stretch reflex (tendon Jerk)","B":"Static stretch reflex (Muscle tone)","C":"Negative stretch reflex.","D":"Cerebellar stretch reflex."},"answer":"D"},{"id":"FIN_Q42","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":10,"stem":"About dynamic stretch reflex, which one of the following statements is correct?","options":{"A":"Stimulated by sudden stretch.","B":"Stimulated with maintained stretch.","C":"Nuclear chain receptors are activated.","D":"Alternating muscle fibers are activated."},"answer":"A"},{"id":"FIN_Q43","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":11,"stem":"Concerning the muscle spindle, which of the following is true regarding it?","options":{"A":"Has gamma nerve fibers as afferents.","B":"Acts as a receptor for pressure stimuli.","C":"Is stimulated by touching the muscle fibers.","D":"It is the receptor for stretch reflex reflexes."},"answer":"D"},{"id":"FIN_Q44","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":12,"stem":"Regarding stretch refles, what is/are types of its afferent neurons?","options":{"A":"Alpha and gamma of lateral hoe","B":"Gamma cells of ventral hom","C":"Primary and secondary endings","D":"Alpha cells of dorsal horm"},"answer":"C"},{"id":"FIN_Q45","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":13,"stem":"Inverse stretch reflex is characterized by:","options":{"A":"No interneuronal circuits","B":"Increased avulsion risk","C":"Golgi tendon organ receptor","D":"Tested by tendon jerks"},"answer":"C"},{"id":"FIN_Q46","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":14,"stem":"Dynamic stretch reflex:","options":{"A":"Results from sudden muscle stretch","B":"Has slowly adapting receptors","C":"Has 2 msec central delay","D":"Basis of muscle tone"},"answer":"A"},{"id":"FIN_Q47","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":15,"stem":"Polysynaptic stretch reflex is:","options":{"A":"Dynamic stretch reflex","B":"Static stretch reflex","C":"Negative stretch reflex","D":"Cerebellar stretch reflex"},"answer":"D"},{"id":"FIN_Q48","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":16,"stem":"The receptors of dynamic stretch reflex are:","options":{"A":"Nuclear chain fibers","B":"Golgi tendon organ","C":"Muscle spindles","D":"Ruffini corpuscles"},"answer":"C"},{"id":"FIN_Q49","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":17,"stem":"Which of the following is the receptor for the inverse stretch reflex?","options":{"A":"Muscle spindle","B":"Nuclear chain fibers","C":"Golgi tendon organ","D":"Pacinian corpuscles"},"answer":"C"},{"id":"FIN_Q50","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":18,"stem":"The afferent nerve for the stretch reflex is:","options":{"A":"Gamma motor neuron","B":"Alpha motor neuron","C":"Group Ia sensory fiber","D":"Group Ib sensory fiber"},"answer":"C"},{"id":"FIN_Q51","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":3,"lesson_title":"Stretch (Myotatic) Reflex","q_num":19,"stem":"The stretch reflex helps maintain:","options":{"A":"Voluntary movement","B":"Muscle tone","C":"Flexor withdrawal reflex","D":"Muscle fatigue"},"answer":"B"},{"id":"FIN_Q52","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":4,"lesson_title":"Voluntary Movements","q_num":1,"stem":"The idea of voluntary movement is developed in which of the following?","options":{"A":"Cortical area 5,7","B":"Cortical area 4","C":"Paleocerebellum","D":"Motor association areas"},"answer":"D"},{"id":"FIN_Q53","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":4,"lesson_title":"Voluntary Movements","q_num":2,"stem":"The program (plan) of voluntary movement is developed in which of the following?","options":{"A":"Cortical area 5,7","B":"Cortical area 4","C":"Reticular formation","D":"Basal Ganglia and cerebellum"},"answer":"D"},{"id":"FIN_Q54","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":1,"stem":"Which descending tract initiates and facilitates skilled voluntary movements such as writing & typing?","options":{"A":"Reticulospinal tract","B":"Corticospinal tract","C":"Vestibulospinal tract","D":"Rubrospinal tract"},"answer":"B"},{"id":"FIN_Q55","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":2,"stem":"Pyramidal tract is characterized by which of the following?","options":{"A":"Terminates mainly on ipsilateral AHCs","B":"Controls gross postural movements","C":"Is a mono-neuronal pathway","D":"Inhibits tendon jerk"},"answer":"C"},{"id":"FIN_Q56","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":3,"stem":"Reflex turning of the head towards sounds is the function of which extrapyramidal tract?","options":{"A":"Lateral reticulospinal tract","B":"Lateral tectospinal tract","C":"Medial reticulospinal tract","D":"Medial tectospinal tract"},"answer":"D"},{"id":"FIN_Q57","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":4,"stem":"Which tract passes through the genu of the internal capsule?","options":{"A":"Reticulospinal tract","B":"Rubrospinal tract","C":"Corticobulbar tract","D":"Corticonuclear tract"},"answer":"C"},{"id":"FIN_Q58","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":5,"stem":"Which tract is inhibitory to muscle tone?","options":{"A":"Medial reticulospinal tract","B":"Lateral reticulospinal tract","C":"Ventral vestibulospinal tract","D":"Lateral vestibulospinal tract"},"answer":"B"},{"id":"FIN_Q59","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":6,"stem":"Which of the following is characteristic of extra pyramidal system?","options":{"A":"Area 4 doesn't share in its origin","B":"All tracts terminate on the opposite side.","C":"All tracts are inhibitory to stretch reflex","D":"They are any descending tract other than pyramidal tract"},"answer":"D"},{"id":"FIN_Q60","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":7,"stem":"Which of the following is characteristic of extra pyramidal system?","options":{"A":"Area 4 doesn't share in its origin","B":"Controls gross Coordinate movements","C":"All tracts terminate on the opposite side.","D":"All tracts are inhibitory to stretch reflex."},"answer":"B"},{"id":"FIN_Q61","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":8,"stem":"Pyramidal system includes which of the following tracts?","options":{"A":"Rubrospinal tract","B":"Olivospinal tract","C":"Corticobulbar tract","D":"Vestibulospinal tract"},"answer":"C"},{"id":"FIN_Q62","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":9,"stem":"Pyramidal system includes which of the following tracts?","options":{"A":"Rubrospinal tract","B":"Olivo spinal tract","C":"Cortico-nuclear tract","D":"Vestibulospinal tract"},"answer":"C"},{"id":"FIN_Q63","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":10,"stem":"Pyramidal tracts contain the axons of which cells of the following?","options":{"A":"Betz cells","B":"Alpha cells","C":"Delta cells","D":"Beta cells"},"answer":"A"},{"id":"FIN_Q64","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":11,"stem":"Which of the following descending motor tracts is responsible for visual and auditory spinal protective reflexes?","options":{"A":"Rubrospinal tracts","B":"Corticospinal tracts","C":"Tectospinal tracts","D":"Corticobulbar tracts"},"answer":"C"},{"id":"FIN_Q65","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":12,"stem":"Which tract of the following one, supplies lower half of the facial nucleus?","options":{"A":"Ipsilateral corticonuclar tract.","B":"Opposite corticobulbar tract.","C":"Opposite corticonuclar tract.","D":"Ipsilateral corticobulbar tract."},"answer":"B"},{"id":"FIN_Q66","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":13,"stem":"Which of the following is one of the coticospinal descending motor tracts functions?","options":{"A":"control of fine skilled movements.","B":"decrease in skeletal muscle tone.","C":"control of autonomic functions.","D":"control gross movements and posture."},"answer":"A"},{"id":"FIN_Q67","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":14,"stem":"Which of the following cranial motor nuclei receive innervation from contralateral corticobulbar Tracts only?","options":{"A":"Nuclei of the trigeminal nerves.","B":"nuclei of the vagus nerves","C":"nuclei of the hypoglossal nerves.","D":"nuclei of the occulomotor nerves."},"answer":"C"},{"id":"FIN_Q68","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":15,"stem":"50 years old male patient had a car accident, after which he suffered from hypertonia Which of the following extrapyramidal tract could be injured during the accident?","options":{"A":"Medial reticulo-spinal","B":"Olivo-spinal tract","C":"Vestibulo-spinal","D":"Rubro-spinal tract"},"answer":"D"},{"id":"FIN_Q69","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":16,"stem":"Corticospinal tract controls:","options":{"A":"Fine skilled movements","B":"Decreases muscle tone","C":"Autonomic functions","D":"Gross movement and posture"},"answer":"A"},{"id":"FIN_Q70","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":17,"stem":"Contralateral corticobulbar innervation applies to:","options":{"A":"Trigeminal nuclei","B":"Vagus nuclei","C":"Hypoglossal nuclei","D":"Oculomotor nuclei"},"answer":"C"},{"id":"FIN_Q71","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":18,"stem":"185- Damage to the corticobulbar tract primarily affects:","options":{"A":"Voluntary facial movements","B":"Pain perception","C":"Reflex actions","D":"Balance control"},"answer":"A"},{"id":"FIN_Q72","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":19,"stem":"Occlusion of the genu of the internal capsule affects which pathway?","options":{"A":"Corticospinal tract","B":"Corticobulbar tract","C":"Auditory radiation","D":"Optic radiation"},"answer":"B"},{"id":"FIN_Q73","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":20,"stem":"Which of the following cranial nerves does not carry parasympathetic fibers?","options":{"A":"Oculomotor nerve","B":"Facial nerve","C":"Glossopharyngeal nerve","D":"Trochlear nerve"},"answer":"D"},{"id":"FIN_Q74","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":21,"stem":"Which of the following nuclei are motor?","options":{"A":"Substantia gelatinosa","B":"Clarke\u2019s nucleus","C":"Red nucleus","D":"Dorsal column nuclei"},"answer":"C"},{"id":"FIN_Q75","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":5,"lesson_title":"Pyramid & Extra Pyramid Tracts","q_num":22,"stem":"Pyramidal tract is characterized by which of the following?","options":{"A":"Terminates mainly on ipsilateral AHCs.","B":"Controls gross postural movements.","C":"Is a mono-neuronal pathway.","D":"Inhibits tendon jerk."},"answer":"C"},{"id":"FIN_Q76","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":6,"lesson_title":"Motor Lesions","q_num":1,"stem":"Flaccid paralysis is commonly observed when:","options":{"A":"Pyramidal tracts are preserved","B":"Reflex arcs are intact","C":"There is a lower motor neuron lesion (LMNL) or in the acute stage of an internal capsule hemorrhage","D":"Facilitatory fibers are active"},"answer":"C"},{"id":"FIN_Q77","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":7,"lesson_title":"Internal Capsule Lesion","q_num":1,"stem":"In the chronic stage of a right internal capsule lesion, which of the following is expected in the skeletal muscles of the left side of the body?","options":{"A":"Atrophy","B":"Flaccid paralysis","C":"Fibrillation","D":"Hypertonia"},"answer":"D"},{"id":"FIN_Q78","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":7,"lesson_title":"Internal Capsule Lesion","q_num":2,"stem":"A neurological examination of a patient revealed an exaggerated knee jerk and a positive Babinski sign. Which of the following is the most likely cause of these findings?","options":{"A":"Internal capsule lesion","B":"Tabes dorsalis","C":"Myopathies","D":"Neuritis"},"answer":"A"},{"id":"FIN_Q79","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":1,"stem":"Which one of the following tracts is an afferent to the cerebellum that passes through the superior cerebellar peduncle?","options":{"A":"Cortico-ponto-cerebellar tract","B":"Ventral spinocerebellar tract","C":"Reticulo-cerebellar tract","D":"Olivo-cerebellar tract"},"answer":"B"},{"id":"FIN_Q80","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":2,"stem":"Which one of the following values represents the number of cerebellar efferents passing through the middle cerebellar peduncle?","options":{"A":"(0)","B":"(1)","C":"(2)","D":"(4)"},"answer":"A"},{"id":"FIN_Q81","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":3,"stem":"Which one of the following terms means preventing oscillation of voluntary movements as a function of cerebellum?","options":{"A":"Servo-comparator","B":"Damping","C":"Rebound","D":"Predicting"},"answer":"B"},{"id":"FIN_Q82","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":4,"stem":"Which one of the following afferents enters the cerebellum through the middle cerebellar peduncle?","options":{"A":"Olivo-cerebellar tract","B":"Vestibulo-cerebellar tract","C":"Ventral spino-cerebellar tract","D":"Cortico-ponto-cerebellar tract"},"answer":"D"},{"id":"FIN_Q83","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":5,"stem":"Which of the following is cerebellar function?","options":{"A":"Paleocerebellum stimulates stretch reflex","B":"Equilibrium is function of neocerebellum.","C":"Spinocerebellum controls ballistic movements.","D":"Cerebrocerebellum has a damping function"},"answer":"C"},{"id":"FIN_Q84","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":6,"stem":"Which of the following is function of vestibulocerebellum?","options":{"A":"Prediction of next movement","B":"Prevents overshoot of movements","C":"Servocomparator function","D":"Control of equilibrium"},"answer":"D"},{"id":"FIN_Q85","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":7,"stem":"Afferent cerebellar connections pass through three peduncles. Which of the following pass through middle one?","options":{"A":"Olivocerebellar tract","B":"Dorsal spinocerebellar tract","C":"Ventral spinocerebellar tract","D":"Cortico-ponto-cerebellar tract"},"answer":"D"},{"id":"FIN_Q86","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":8,"stem":"Which of the following is one cerebellar function?","options":{"A":"Paleocerebellum stimulates stretch reflex","B":"Neocerebellum is inhibitory to muscle tone.","C":"Equilibrium is controlled by vestibulocerebullum.","D":"Cerebrocerbellum has damping function"},"answer":"C"},{"id":"FIN_Q87","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":9,"stem":"Which of the following is the function of Spinocerebellum?","options":{"A":"Timing function","B":"Prediction of next movement","C":"Prevents overshot of movements","D":"Controls ballistic movements"},"answer":"C"},{"id":"FIN_Q88","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":10,"stem":"Concerning climbing fibers, which one of the following statements is correct?","options":{"A":"Arise from red nucleus and inhibit deep cerebellar nuclei","B":"Arise from inferior olivary nucleus and excite deep cerebellar nuclei.","C":"End around dendrites of the Purkinje cells & inhibit them.","D":"Arise from reticular formation and excite granular cell."},"answer":"B"},{"id":"FIN_Q89","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":11,"stem":"Regarding cerebellar function, what is the Cerebro-cerebellum function?","options":{"A":"Maintain equilibrium during movement","B":"Program the successive movement","C":"Maintain alertness during pain","D":"Regulate postural reflexes during rotation"},"answer":"B"},{"id":"FIN_Q90","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":8,"lesson_title":"Lesion of The Cerebellum","q_num":12,"stem":"Regarding cerebellar function, which is correct?","options":{"A":"It coordinates voluntary movement","B":"It regulates emotional behavior","C":"It is responsible for initiating movement","D":"It produces neurotransmitters"},"answer":"A"},{"id":"FIN_Q91","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":1,"stem":"Which of the following nuclei serves as the primary discharge center of the extrapyramidal system?","options":{"A":"Globus pallidus","B":"Subthalamus","C":"Caudate","D":"Putamen"},"answer":"A"},{"id":"FIN_Q92","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":2,"stem":"The program (plan) of voluntary movement is developed in which of the following?","options":{"A":"Cortical area 5,7","B":"Cortical area 4","C":"Reticular formation","D":"Basal Ganglia and cerebellum"},"answer":"D"},{"id":"FIN_Q93","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":3,"stem":"Which of the following describes the basal ganglia\u2019s physiologic characteristics?","options":{"A":"It has low oxygen consumption","B":"contains high copper content","C":"It receives few impulses from cortex","D":"Dopamine is its only chemical transmitter"},"answer":"B"},{"id":"FIN_Q94","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":4,"stem":"In which sit of lesion, Parkinson\u2019s disease occurs?","options":{"A":"Motor area 4","B":"The thalamus","C":"Hypothalamus","D":"Basal ganglia"},"answer":"D"},{"id":"FIN_Q95","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":5,"stem":"Which of the following is considered as physiologic character of the basal ganglia?","options":{"A":"It has low oxygen consumption","B":"It contains high iron content","C":"It receives no impulses from cortex","D":"lt has many chemical transmitters"},"answer":"D"},{"id":"FIN_Q96","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":6,"stem":"Where is the lesion that results in Chorea?","options":{"A":"Motor area 4","B":"The thalamus","C":"Hypothalamus","D":"Basal ganglia"},"answer":"D"},{"id":"FIN_Q97","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":7,"stem":"In which site of lesion, Parkinson\u2019s disease occurs?","options":{"A":"Motor area 4","B":"The thalamus","C":"Hypothalamus","D":"Basal ganglia"},"answer":"D"},{"id":"FIN_Q98","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":8,"stem":"Regarding the basal ganglia, t is responsible for control which one of the following:","options":{"A":"Heat sensation.","B":"Equilibrium.","C":"Motor activity.","D":"Conjugate eye movement."},"answer":"C"},{"id":"FIN_Q99","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":9,"stem":"Patient with Lesion in basal ganglia characterized by disturbance of muscle tone, which of the following nuclei is the main efferent of it?","options":{"A":"Putamen","B":"Globus ballisun","C":"Candate","D":"Subthalamas"},"answer":"B"},{"id":"FIN_Q100","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":10,"stem":"Basal ganglia functions include:","options":{"A":"Chief motor center","B":"Subconscious gross movement control","C":"Excites muscle tone","D":"No cognitive motor functions"},"answer":"B"},{"id":"FIN_Q101","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":11,"stem":"Athetosis lesion site:","options":{"A":"Thalamus","B":"Hypothalamus","C":"Basal ganglia","D":"Cerebellum"},"answer":"C"},{"id":"FIN_Q102","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":12,"stem":"Rigidity differs from spasticity:","options":{"A":"Due to corpus striatum lesion","B":"Increased gamma neuron discharge","C":"Clasp knife phenomenon","D":"Babinski sign associated"},"answer":"A"},{"id":"FIN_Q103","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":13,"stem":"Basal ganglia program movement through connections with:","options":{"A":"Frontal association area","B":"Occipital cortex","C":"Parietal cortex","D":"Cerebellum"},"answer":"A"},{"id":"FIN_Q104","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":14,"stem":"Regarding basal ganglia, which of the following statement is appropriate?","options":{"A":"Is chief motor center in human.","B":"Controls subconscious gross postural movements.","C":"Its lesion leads to abnormal zigzag gait.","D":"It is responsible for predicative motor function."},"answer":"B"},{"id":"FIN_Q105","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":15,"stem":"Which of the following describes Cortico-striato-pallido-thalamo-cortical circuit?","options":{"A":"Is Inhibitory motor circuits","B":"Stimulates abnormal movement.","C":"Is an example of reciprocal reflex.","D":"Is connection between deep cerebellar nuclei and basal ganglia."},"answer":"A"},{"id":"FIN_Q106","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":16,"stem":"Which of the following is a feature of basal ganglia connections?","options":{"A":"Nigro-striate fibers are GABA-ergic.","B":"Striato-nigral fibers are dopaminergic.","C":"Globus pallidus gives the main efferents.","D":"The main afferent comes from cerebellum."},"answer":"C"},{"id":"FIN_Q107","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":9,"lesson_title":"Lesion of Basal Ganglia","q_num":17,"stem":"A 33-year-old male has abnormal involuntary movements on the left side of his body, diagnosed as hemiballismus. Which of the following structures is most likely affected?","options":{"A":"Left substantia nigra.","B":"Left subthalamic nucleus.","C":"Right substantia nigra.","D":"Right subthalamic nucleus."},"answer":"D"},{"id":"FIN_Q108","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":10,"lesson_title":"Thalamus","q_num":1,"stem":"What is the function of the Medial-geniculate body of the thalamus?","options":{"A":"It receives visceral pain","B":"It discharges to the auditory cortex area 41","C":"It receives visual impulses from both retinae","D":"It shares in motor control of basal ganglia"},"answer":"B"},{"id":"FIN_Q109","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":10,"lesson_title":"Thalamus","q_num":2,"stem":"What is the appropriate statement regarding the medial-geniculate body of the thalamus?","options":{"A":"Receiving visual impulses from both retina","B":"Discharging to the auditory cortex area 41","C":"Is subdivided into lateral & medial parts","D":"Sharing in motor control of basal ganglia"},"answer":"B"},{"id":"FIN_Q110","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":10,"lesson_title":"Thalamus","q_num":3,"stem":"Regarding thalamic nuclel, which types of sensation is received by lateral geniculate bodies?","options":{"A":"Visual","B":"Auditory","C":"Pain","D":"Temperature"},"answer":"A"},{"id":"FIN_Q111","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":10,"lesson_title":"Thalamus","q_num":4,"stem":"Anterior thalamic nuclei are important for:","options":{"A":"Emotional behaviors","B":"Motor function","C":"Vision","D":"Hearing"},"answer":"A"},{"id":"FIN_Q112","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":10,"lesson_title":"Thalamus","q_num":5,"stem":"Which of the following thalamic nuclei are involved in recent memory?","options":{"A":"Anterior thalamic nuclei.","B":"Medial geniculate bodies.","C":"Lateral geniculate bodies.","D":"Lateral ventral nuclei."},"answer":"A"},{"id":"FIN_Q113","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":11,"lesson_title":"Hypothalamus","q_num":1,"stem":"Which group of hypothalamie nuclei is Including Mammillary body?","options":{"A":"Anterior","B":"Posterior","C":"Medial","D":"Lateral"},"answer":"B"},{"id":"FIN_Q114","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":11,"lesson_title":"Hypothalamus","q_num":2,"stem":"What group of hypothalamic nuclei does the Preoptic nuclei belong to?","options":{"A":"Anterior","B":"Posterior","C":"Medial","D":"Lateral"},"answer":"A"},{"id":"FIN_Q115","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":12,"lesson_title":"Reticular Formation","q_num":1,"stem":"Facilitatory reticular formation differs by:","options":{"A":"Present in medulla","B":"Intrinsic activity","C":"Stimulated by paleocerebellum","D":"Decreases muscle tone"},"answer":"B"},{"id":"FIN_Q116","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":13,"lesson_title":"Sleep","q_num":1,"stem":"Sleep affects the body physiological processes. Will decrease during REM sleep Which one of the following?","options":{"A":"Blood pressure.","B":"Brain metabolism","C":"Heart rate","D":"Muscle tone."},"answer":"D"},{"id":"FIN_Q117","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":13,"lesson_title":"Sleep","q_num":2,"stem":"Regarding Rapid Eye Movement sleep (REM), which of the following can describe it?","options":{"A":"It lasts about 80-90 minutes","B":"Brain waves are very slow (delta wave)","C":"Active dreams occur and are remembered","D":"Its period increases when person is very tirest"},"answer":"C"},{"id":"FIN_Q118","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":13,"lesson_title":"Sleep","q_num":3,"stem":"Metabolic sleep theory involves accumulation of:","options":{"A":"Noradrenaline","B":"Beta-Endorphin","C":"Substance P","D":"Muramyl peptide"},"answer":"D"},{"id":"FIN_Q119","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":13,"lesson_title":"Sleep","q_num":4,"stem":"REM sleep decreases:","options":{"A":"Blood pressure","B":"Heart rate","C":"Brain metabolism","D":"Muscle tone"},"answer":"D"},{"id":"FIN_Q120","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":13,"lesson_title":"Sleep","q_num":5,"stem":"Which of the following is a feature of slow-wave sleep?","options":{"A":"The brain is highly active.","B":"It occupies 25% of sleep time.","C":"Dreams are not remembered.","D":"Rapid eye movements are observed."},"answer":"C"},{"id":"FIN_Q121","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":1,"stem":"Which one of the following is related to the functions of Premotor area (Area 6)?","options":{"A":"It inhibits the grasp reflex","B":"It is the main origin of pyramidal tracts","C":"It facilitates stretch reflex & muscle tone","D":"It contains central area for pain"},"answer":"A"},{"id":"FIN_Q122","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":2,"stem":"Which one of the following is related to the functions of Premotor area (Area 6)?","options":{"A":"It is the main origin of pyramidal tracts","B":"It facilitates stretch reflex & muscle tone","C":"It initiates & potentiates the grasp reflex","D":"It contains the Hand skilled area"},"answer":"D"},{"id":"FIN_Q123","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":3,"stem":"What is the function of somatic sensory area I?","options":{"A":"It is considered as a sensory association area","B":"It acts as center for fine gradation of temperature","C":"It is concerned with meaning of sensory information","D":"It is responsible for interpretation of auditory impulses"},"answer":"B"},{"id":"FIN_Q124","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":4,"stem":"What is the function of somatic sensory area I?","options":{"A":"It is considered as a sensory association area","B":"It is concerned with meaning of sensory information","C":"It act as center for fine touch & proprioceptive sensation","D":"It is responsible for interpretation of auditory impulses"},"answer":"C"},{"id":"FIN_Q125","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":5,"stem":"Which of the following statements about somatic sensory area II is correct?","options":{"A":"It represents the body in an upside-down manner","B":"It is a cortical center of pain","C":"It lies in the postcentral gyrus","D":"It receives impulses only from PVMNT"},"answer":"B"},{"id":"FIN_Q126","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":6,"stem":"Which one of the following is manifestation of premotor area 6 lesion?","options":{"A":"Hypotonia","B":"Paresis on the same side","C":"Inhibition of grasp reflex","D":"Loss of subconscious associated movement"},"answer":"D"},{"id":"FIN_Q127","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":7,"stem":"A patient reports inability to perform conjugated deviation of both eyes to opposite side. The lesion involves which of the following cortical area?","options":{"A":"Area 41","B":"Area 17","C":"Area 8","D":"Area 3,1,2"},"answer":"C"},{"id":"FIN_Q128","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":8,"stem":"201- What is accurate regarding motor area 4?","options":{"A":"The body is represented in an upright manner","B":"It is less excitable as it contains no Betz cells","C":"It is inhibitory to muscle tone & stretch reflex","D":"Initiate the fine discrete voluntary movements"},"answer":"D"},{"id":"FIN_Q129","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":9,"stem":"What is the function of Somatic association area (area 5,7)?","options":{"A":"It plays a role in sensory control of motor function","B":"lt is concerned with meaning of sensory information","C":"It is responsible for interpretation of auditory impulses","D":"It can be considered as the cortical center of pain"},"answer":"B"},{"id":"FIN_Q130","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":10,"stem":"Cerebral cortex contains many functional areas, which one of the following is the primary motor are","options":{"A":"4.","B":"5.","C":"6.","D":"7."},"answer":"A"},{"id":"FIN_Q131","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":11,"stem":"The primary auditory sensory area (41, 42) is concerned with which one of the following functions?","options":{"A":"Sound perception and their meaning.","B":"Sound perception, but not their meaning.","C":"Understanding the meanings of the heard sound.","D":"Understanding the meanings of the spoken speech"},"answer":"B"},{"id":"FIN_Q132","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":12,"stem":"Motor cortical representation includes all except:","options":{"A":"Body is upside down","B":"Crossed body representation","C":"Proportional to muscle activity","D":"Unilateral face representation"},"answer":"D"},{"id":"FIN_Q133","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":13,"stem":"Which area is essential for skilled hand movements?","options":{"A":"Primary motor cortex","B":"Premotor area","C":"Hand skill area in motor cortex","D":"Somatosensory cortex"},"answer":"C"},{"id":"FIN_Q134","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":14,"lesson_title":"Cerebral Cortex","q_num":14,"stem":"A lesion in the premotor cortex leads to:","options":{"A":"Loss of voluntary movement","B":"Loss of skilled motor activities","C":"Loss of pain perception","D":"Loss of reflex actions"},"answer":"B"},{"id":"FIN_Q135","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":1,"stem":"At any level of the visual pathway both nasal parts of the optic nerve cross to the opposite side?","options":{"A":"Optic disc","B":"Photoreceptors","C":"Ganglion cells","D":"Optic chiasma"},"answer":"D"},{"id":"FIN_Q136","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":2,"stem":"Which of the following is characteristic of the color vision?","options":{"A":"P ganglion cells transmit color vision","B":"The blind person can see black","C":"W ganglion cells end in magnocellular neurons in thalamus","D":"The saturation is degree of purity of color from black one"},"answer":"A"},{"id":"FIN_Q137","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":3,"stem":"Binocular vision is characterized by which of the following?","options":{"A":"Better color perception","B":"Cannot detect stereoscopic vision","C":"Smaller than monocular field alone","D":"Optic discs of both eyes are corresponding points"},"answer":"A"},{"id":"FIN_Q138","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":4,"stem":"A patient presents with homonymous hemianopia with macular sparing. The lesion is most likely located in which of the following?","options":{"A":"Lateral geniculate body","B":"Area 17 of occipital lobe","C":"Area 18 of occipital lobe","D":"Optic chiasma"},"answer":"B"},{"id":"FIN_Q139","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":5,"stem":"A patient has selective loss of function in parvocellular neurons of the lateral geniculate body (LGB). Which of the following is most likely impaired?","options":{"A":"Detection of rapid changes in visual image","B":"Perception of brightness","C":"Color discrimination","D":"Transmission of rod vision"},"answer":"C"},{"id":"FIN_Q140","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":6,"stem":"Binocular vision is defined as:","options":{"A":"Ability to perceive light from both eyes simultaneously","B":"Ability to see three-dimensional images with one eye","C":"Ability to use both eyes to see an object as one (no diplopia)","D":"Ability of the retina to focus images on the fovea only"},"answer":"C"},{"id":"FIN_Q141","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":7,"stem":"A 45-year-old man presents with loss of vision in the right visual field of both eyes. Neurological examination shows no other deficits. What is the most likely site of the lesion?","options":{"A":"Right optic nerve","B":"Optic chiasm","C":"Left optic tract","D":"Right occipital cortex"},"answer":"C"},{"id":"FIN_Q142","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":8,"stem":"The main advantage of binocular vision is which of the following?","options":{"A":"Increased visual acuity","B":"Perception of depth","C":"Better contrast sensitivity","D":"Better dark adaptation"},"answer":"B"},{"id":"FIN_Q143","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":9,"stem":"The trichromatic theory of color vision is based on which of the following?","options":{"A":"Rod cells responding to all wavelengths","B":"Three cone types responding to red, green, and blue","C":"Ganglion cells responding to complementary colors","D":"Horizontal cell inhibition"},"answer":"B"},{"id":"FIN_Q144","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":10,"stem":"Which of the following statements about photoreceptors is accurate?","options":{"A":"Dim or dark vision is performed by the cones.","B":"Cones are more sensitive to light than rods","C":"The rods present mainly in the center of the retina","D":"Photopigment is highly concentrated in rods."},"answer":"D"},{"id":"FIN_Q145","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":11,"stem":"The retina forms the inner coat of the eyeball what is the correct answer about it?","options":{"A":"The rods are specialized for day vision.","B":"The cones are specialized for dark vision.","C":"The optic disc contains photoreceptors.","D":"The fovea is the most visual acuity area."},"answer":"D"},{"id":"FIN_Q146","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":12,"stem":"About the retina, what is the character of fovea centralis?","options":{"A":"The central part of the macula a lutea","B":"The least visual acuity area in the retina","C":"Contais both rods and cones","D":"Site of the optic nerve exit from the retina"},"answer":"A"},{"id":"FIN_Q147","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":13,"stem":"Optic disc lacks:","options":{"A":"Rods only","B":"Cones only","C":"Rods and cones","D":"Retinal arteries"},"answer":"C"},{"id":"FIN_Q148","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":14,"stem":"What is the appropriate statement regarding the Lateral-geniculate body of the thalamus?","options":{"A":"It receives auditory impulses from both ears","B":"it discharges to the occipital cortex, area 17","C":"It is subdivided into lateral & medial parts","D":"it shares in motor control of basal ganglia"},"answer":"B"},{"id":"FIN_Q149","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":15,"stem":"Light removal in retina results in:","options":{"A":"Sodium channel closure","B":"GABA release by horizontal cells","C":"Glutamate release by rods","D":"cGMP to 5GMP conversion"},"answer":"B"},{"id":"FIN_Q150","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":16,"stem":"Macula lutea includes:","options":{"A":"Blind spot","B":"Fovea centralis","C":"3 mm nasal to optic disc","D":"Lacks pigmented epithelium"},"answer":"B"},{"id":"FIN_Q151","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":17,"stem":"The macula lutea contains:","options":{"A":"The optic disc","B":"Photoreceptors for color vision","C":"Only rods","D":"The blind spot"},"answer":"B"},{"id":"FIN_Q152","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":18,"stem":"The physiological blind spot is characterized by which of the following?","options":{"A":"Central part of macula lutea.","B":"Contains more rods than cones.","C":"Site of entry of central retinal artery.","D":"Located at two corresponding points in both retinae."},"answer":"C"},{"id":"FIN_Q153","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":19,"stem":"Activated rhodopsin has which character?","options":{"A":"Contains 11-cis retinal.","B":"Increases cGMP formation.","C":"Has a curved molecular shape.","D":"Is formed on exposure to light."},"answer":"D"},{"id":"FIN_Q154","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":20,"stem":"Which of the following is the primary physiological purpose of pupillary mydriasis during dark adaptation?","options":{"A":"To allow light to fall on the peripheral retina where rods are located.","B":"To limit the amount of light to prevent \"annoying\" reflex closure.","C":"To concentrate light specifically on the fovea centralis.","D":"To increase visual acuity for seeing fine details."},"answer":"A"},{"id":"FIN_Q155","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":15,"lesson_title":"Eye","q_num":21,"stem":"Which visual field defect results from a lesion in the left optic tract?","options":{"A":"Left homonymous hemianopia","B":"Right homonymous hemianopia","C":"Bitemporal hemianopia","D":"Central scotoma"},"answer":"B"},{"id":"FIN_Q156","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":1,"stem":"A patient has fixation of the stapes footplate at the oval window (otosclerosis). Which function is most impaired?","options":{"A":"Equalization of pressure in middle ear","B":"Transmission of sound to perilymph","C":"Protection from loud noise","D":"Frequency discrimination in cochlea"},"answer":"B"},{"id":"FIN_Q157","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":2,"stem":"Lesion of the primary auditory cortex leads to which of the following?","options":{"A":"Loss of equilibrium","B":"Complete deafness on one side","C":"Decrease hearing acuity on both sides","D":"Inability to comprehend speech"},"answer":"C"},{"id":"FIN_Q158","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":3,"stem":"Which of the following is one of the characteristic of tympanic membrane?","options":{"A":"Highly damped","B":"Opaque","C":"Flat shaped","D":"Poor resonator"},"answer":"A"},{"id":"FIN_Q159","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":4,"stem":"What happens when the organ of Corti moves down?","options":{"A":"Stereocilia bend away from limbus","B":"The K channels become opened","C":"Hyperpolarization of hair cells occur","D":"Subsequent Na efflux takes place"},"answer":"C"},{"id":"FIN_Q160","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":5,"stem":"What happens when the organ of Corti moves up?","options":{"A":"Stereocilia bend towards the limbus","B":"The K channels become opened","C":"Hyperpolarization of hair cell occurs","D":"Subsequent Na\u201d efflux takes place"},"answer":"B"},{"id":"FIN_Q161","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":6,"stem":"Regarding hearing sensation which of the following is appropriate about it?","options":{"A":"The receptors are found in the middle ear.","B":"The center is located in the parietal lobe.","C":"Conductive deafness might follow hair cell destruction.","D":"The normal hearing frequency ranges between 20-20000 Hz."},"answer":"D"},{"id":"FIN_Q162","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":7,"stem":"Regarding auditory pathway, what is its third order neuron?","options":{"A":"Inferior colliculi of the mid brain","B":"Superior olivary nucleus in pons","C":"Ventral and dorsal cochlear nuclei","D":"Medial geniculate body"},"answer":"B"},{"id":"FIN_Q163","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":8,"stem":"Traveling-wave theory of Von Bekesy explains the discrimination of which of the following?","options":{"A":"Sound intensity.","B":"Sound patterns.","C":"Sound locality.","D":"Sound pitch."},"answer":"D"},{"id":"FIN_Q164","subj_id":"fin_phys","subj_name":"Physiology (Final)","short":"Phys","lesson_num":16,"lesson_title":"Ear","q_num":9,"stem":"In comparison to inner hair cells of organ of Corti, outer hair cells are characterized by which of the following?","options":{"A":"Formed of one row.","B":"Give more afferents.","C":"Receive more efferents.","D":"Located medial to tunnel of Corti."},"answer":"C"},{"id":"FIN_Q165","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":1,"stem":"Which one of the following structure separates the two parts of the floor of the fourth ventricle?","options":{"A":"Vagal trigone","B":"Stria medullaris","C":"Medial eminence","D":"Inferior fovea"},"answer":"B"},{"id":"FIN_Q166","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":2,"stem":"Which of the following structure is un-paired structure in the ventricular system?","options":{"A":"Foramen of Lushka.","B":"Foramen of Monro.","C":"Foramen of Magendi.","D":"Lateral ventricle."},"answer":"C"},{"id":"FIN_Q167","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":3,"stem":"Which of the following is a feature of the floor of the 4th ventricle?","options":{"A":"Infundibulum","B":"Vagal trigone","C":"Mammillary body","D":"Tuber cinereum"},"answer":"B"},{"id":"FIN_Q168","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":4,"stem":"The choroid plexus of the fourth ventricle is derived from which artery?","options":{"A":"Anterior inferior cerebellar","B":"Posterior inferior cerebellar","C":"Anterior cerebral","D":"Posterior Cerebral"},"answer":"B"},{"id":"FIN_Q169","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":5,"stem":"The lateral apertures of the fourth ventricle are also known as:","options":{"A":"Foramina of Luschka","B":"Foramina of Magendie","C":"Aqueducts","D":"Choroid plexuses"},"answer":"A"},{"id":"FIN_Q170","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":6,"stem":"Which of the following shares in the roof of the fourth ventricle?","options":{"A":"Hypoglossal trigone","B":"lamina terminalis","C":"Medial eminence","D":"Superior medullary vellum"},"answer":"D"},{"id":"FIN_Q171","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":7,"stem":"Which structure shares in the lateral boundaries of the fourth ventricle?","options":{"A":"Middle cerebellar peduncles","B":"Inferior cerebellar peduncles","C":"Cerebral peduncles","D":"Superior medullary velum"},"answer":"B"},{"id":"FIN_Q172","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":8,"stem":"Foramen of Magendie is the central opening of:","options":{"A":"Lateral ventricle","B":"4th ventricle","C":"3rd ventricle","D":"None"},"answer":"B"},{"id":"FIN_Q173","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":9,"stem":"The blood supply of the 4th ventricle is from which of the following arteries?","options":{"A":"Posterior inferior cerebellar.","B":"Anterior inferior cerebellar.","C":"Posterior choroidal.","D":"Anterior choroidal."},"answer":"A"},{"id":"FIN_Q174","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":10,"stem":"Accumulated Cerebrospinal fluid in the 4th ventricle can compress anteriorly Which of the following structures?","options":{"A":"cerebral Peduncles","B":"superior medullar Velum","C":"Fascial Colliculus","D":"inferior medullary retum"},"answer":"C"},{"id":"FIN_Q175","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":11,"stem":"Which of the following is present in the medullary part of the fourth ventricle?","options":{"A":"Facial colliculus","B":"Vagal trigone","C":"Medial Eminence","D":"Superior fovea"},"answer":"B"},{"id":"FIN_Q176","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":12,"stem":"Increased cerebrospinal fluid in the 4th ventricle can induce posterior compression on which of the following structures?","options":{"A":"Stria medullaris","B":"vagal trigone","C":"inferior vermis","D":"median eminence"},"answer":"C"},{"id":"FIN_Q177","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":13,"stem":"Foramen of Magendi connects the fourth ventricle with which of the following?","options":{"A":"Closed medulla","B":"3rd ventricle","C":"Subarachnoid space","D":"Dural venous sinuses"},"answer":"C"},{"id":"FIN_Q178","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":14,"stem":"The lateral and medial apertures drain the fourth ventricle into which of the following sites?","options":{"A":"Arachnoid granulations","B":"Cerebellum","C":"Ependymal canal","D":"Subarachnoid space"},"answer":"D"},{"id":"FIN_Q179","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":4,"lesson_title":"Fourth Ventricle","q_num":15,"stem":"Fluid in the lateral ventricles flow through the interventricular foramen to the third ventricle, then through the cerebral aqueduct to which of the following structure?","options":{"A":"The fourth ventricle","B":"The spinal canal","C":"The lumbar cistern","D":"The subarachnoid space around the spinal cord"},"answer":"A"},{"id":"FIN_Q180","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":1,"stem":"A 33-year-old female suffers from headache, dizziness and change in her behaviour. Her M.R.I shows large thrombus in anterior cerebral artery that supplies the anterior limb of internal capsule. Which of the following structures is most likely affected?","options":{"A":"Cortico-spinal tract","B":"Fronto-rubral fibers","C":"Superior thalamic radiation","D":"Anterior thalamic radiation"},"answer":"D"},{"id":"FIN_Q181","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":2,"stem":"Which area of the internal capsule is occupied by the corticospinal tract with extrapyramidal tracts?","options":{"A":"Posterior half of anterior limb","B":"Anterior two third of the posterior limb","C":"Anterior two third of the anterior limb","D":"Posterior half of posterior limb"},"answer":"B"},{"id":"FIN_Q182","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":3,"stem":"Which of the following parts of the internal capsule contains the corticospinal tract?","options":{"A":"Anterior limb","B":"Genu","C":"Lenticulothalamic part","D":"Sublentiform","E":"Retrolentiform","F":"posterior limb"},"answer":"F"},{"id":"FIN_Q183","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":4,"stem":"Auditory radiations pass through which part of internal capsule?","options":{"A":"Anterior limb.","B":"Posterior limb.","C":"Sublenticular part.","D":"Retrolenticular part."},"answer":"C"},{"id":"FIN_Q184","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":5,"stem":"Which of the following parts of internal capsule contains the auditory radiation?","options":{"A":"Anterior limb","B":"Sub-lenticular","C":"Retro-lenticular","D":"Genu"},"answer":"B"},{"id":"FIN_Q185","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":6,"stem":"What is the type of fibers in internal capsule?","options":{"A":"Crossing","B":"Association","C":"Projection","D":"Commissural"},"answer":"C"},{"id":"FIN_Q186","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":7,"stem":"An elderly patient has cerebral emboli leading to occlusion of arterial supply to genu of internal capsule. This leads to loss of function of which of the following pathways:","options":{"A":"Corticospinal tract","B":"Corticobulbar tract","C":"Auditory radiation","D":"Optic radiation","E":"Superior thalamic radiation"},"answer":"B"},{"id":"FIN_Q187","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":8,"stem":"A localized mass affects the retrolenticular part of posterior limb of the internal capsule including fibers. Which of the following thalamic radiation is damaged?","options":{"A":"Anterior","B":"Posterior","C":"Superior","D":"Inferior"},"answer":"B"},{"id":"FIN_Q188","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":8,"lesson_title":"Internal Capsule","q_num":9,"stem":"A localized mass affects the sublenticular part of posterior limb of the internal capsule including fibers. Which of the following thalamic radiation is damaged?","options":{"A":"Anterior","B":"Posterior","C":"Superior","D":"Inferior"},"answer":"D"},{"id":"FIN_Q189","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":9,"lesson_title":"Lateral Ventricle","q_num":1,"stem":"Which of the following ventricles is dilated when interventricular foramen is obstructed?","options":{"A":"Third.","B":"Fourth.","C":"Lateral.","D":"Terminal."},"answer":"C"},{"id":"FIN_Q190","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":1,"stem":"The auditory center in cerebral cortex receives arterial supply from the following artery:","options":{"A":"Anterior cerebral artery","B":"Middle cerebral artery","C":"Posterior cerebral artery","D":"Superior cerebellar artery","E":"Anterior inferior cerebellar artery"},"answer":"B"},{"id":"FIN_Q191","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":2,"stem":"A 52-year-old hypertensive male had a sudden stroke. His MRI examination revealed the formation of a thrombus and the doctor realized the problem in the artery of cerebral thrombosis. Which of the following arteries is the doctor referred to?","options":{"A":"Anterior choroidal","B":"Anterior cerebral","C":"Middle cerebral","D":"Posterior cerebral"},"answer":"A"},{"id":"FIN_Q192","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":3,"stem":"A 50-year-old woman complains of numbness and weakness in her left upper limb. Which of the following arteries, its occlusion can account for this complaint?","options":{"A":"Right cerebral anterior","B":"Left anterior cerebral","C":"Right middle cerebral","D":"Left middle cerebral"},"answer":"C"},{"id":"FIN_Q193","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":4,"stem":"Anterior cerebral artery gives arterial supply to which of the following center (area)?","options":{"A":"auditory","B":"Smell","C":"paracentral lobule","D":"Sensory speech","E":"Motor speech"},"answer":"C"},{"id":"FIN_Q194","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":5,"stem":"Which one of the following arteries is not a branch from the I.C.A?","options":{"A":"Anterior cerebral artery","B":"Superior cerebellar artery","C":"Posterior cerebral artery","D":"Anterior communicating artery","E":"Posterior communicating artery"},"answer":"B"},{"id":"FIN_Q195","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":6,"stem":"Which of the following cerebral arteries supplying paracentral lobule?","options":{"A":"Anterior choroidal artery","B":"Anterior cerebral artery","C":"Middle cerebral artery","D":"Posterior cerebral artery"},"answer":"B"},{"id":"FIN_Q196","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":7,"stem":"A 60-year-old man complains of weakness and numbness of his right lower limb. Which of the following arteries is most likely injured?","options":{"A":"Right anterior cerebral","B":"Right posterior cerebral","C":"Left middle cerebral","D":"Left anterior cerebral"},"answer":"D"},{"id":"FIN_Q197","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":8,"stem":"The arteries supplying the brain are present in:","options":{"A":"Epidural space","B":"Subdural space","C":"Subarachnoid space","D":"Ventricles"},"answer":"C"},{"id":"FIN_Q198","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":9,"stem":"A 65-year-old man presented to the emergency department with sudden right arm weakness and difficulty speaking. Neuroimaging showed an infarct in the left hemisphere. Which artery is likely occluded?","options":{"A":"Anterior cerebral artery","B":"Middle cerebral artery","C":"Posterior cerebral artery","D":"Basilar artery"},"answer":"B"},{"id":"FIN_Q199","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":10,"stem":"A 55-year-old patient with occlusion in anterior choroidal artery which of the following structures is damaged?","options":{"A":"Anterior limb of internal capsule","B":"Posterior limb of internal capsule","C":"Superior temporal gyrus","D":"Inferior temporal gyrus"},"answer":"B"},{"id":"FIN_Q200","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":11,"stem":"A 56-year-old patient have arterial insufficiency. MRI examination shows large thrombus that occlude the basilar artery with its branches. Which of the following structures is normally functioning?","options":{"A":"Pons","B":"Inner ear","C":"Cerebellum","D":"Medulla oblongata"},"answer":"D"},{"id":"FIN_Q201","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":12,"stem":"A 60-year-old patient with affected voluntary movement of the left side perineum and lower limb. Which of the following arteries is expected to be occluded?","options":{"A":"Right anterior cerebral","B":"Right middle cerebral","C":"Left anterior cerebral","D":"Left middle cerebral"},"answer":"A"},{"id":"FIN_Q202","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":13,"stem":"Which of the following arteries share in the circle of Willis?","options":{"A":"Vertebral","B":"Anterior choroidal","C":"Posterior choroidal","D":"Internal carotid"},"answer":"D"},{"id":"FIN_Q203","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":14,"stem":"Which one of the following arteries is not a part of the circulus arteriosus?","options":{"A":"Anterior cerebral artery","B":"Superior cerebellar artery","C":"Posterior cerebral artery","D":"Anterior communicating artery"},"answer":"B"},{"id":"FIN_Q204","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":11,"lesson_title":"Arterial Supply of the Brain","q_num":15,"stem":"A 63-year-old patient admitted to emergency hospital. His CT scan showed a cerebral infarction in the left anterior cerebral artery. Which of the following could be affected?","options":{"A":"Loss of voluntary movement of left lower limb","B":"Loss of voluntary movement of right lower limb","C":"Loss of voluntary movement of left upper limb","D":"Loss of voluntary movement of right upper limb"},"answer":"B"},{"id":"FIN_Q205","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":12,"lesson_title":"Scalp","q_num":1,"stem":"Dangerous layer of scalp is referring to presence of which of the following structures?","options":{"A":"Diploic veins","B":"Dural venous sinuses","C":"Dense connective tissue","D":"Emissary veins"},"answer":"D"},{"id":"FIN_Q206","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":12,"lesson_title":"Scalp","q_num":2,"stem":"The layer of the scalp containing its vessels and nerves is the:","options":{"A":"Connective tissue layer.","B":"Aponeurotic layer.","C":"Loose areolar tissue layer.","D":"Pericranium"},"answer":"A"},{"id":"FIN_Q207","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":12,"lesson_title":"Scalp","q_num":3,"stem":"Which layer of the scalp is directly connected to the epicranial aponeurosis?","options":{"A":"Skin","B":"Connective tissue","C":"Loose areolar tissue","D":"Pericranium"},"answer":"C"},{"id":"FIN_Q208","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":12,"lesson_title":"Scalp","q_num":4,"stem":"Why is the loose areolar tissue of the scalp clinically significant?","options":{"A":"It anchors the scalp firmly to the skull.","B":"It allows blood vessels to pass through without resistance.","C":"It acts as a site for infection spread to the cranial cavity.","D":"It is the most vascularized layer of the scalp."},"answer":"C"},{"id":"FIN_Q209","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":12,"lesson_title":"Scalp","q_num":5,"stem":"Black eye's is the sure sign for which of the following hematoma?","options":{"A":"Sub-periosteal.","B":"Localized.","C":"Sub-endosteal.","D":"Generalized."},"answer":"D"},{"id":"FIN_Q210","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":1,"stem":"Corneal ulcer is a common complication of Bell\u2019s palsy due to paralysis of which of the following muscles?","options":{"A":"Orbital part of orbicularis oculi","B":"Orbicularis oris","C":"Lacrimal part of orbicularis oculi","D":"Palpebral part of orbicularis oculi"},"answer":"D"},{"id":"FIN_Q211","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":2,"stem":"Bell\u2019s palsy is the paralysis of which of the following cranial nerves?","options":{"A":"V","B":"VI","C":"VII","D":"VIII"},"answer":"C"},{"id":"FIN_Q212","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":3,"stem":"A medical student suffers from severe acne. His physician warned him not to squeeze the pimples on the face for fear of transmission of the infection to the cavernous sinus. The route of entry to the cavernous sinus from the face was most likely the:","options":{"A":"long ophthalmic veins","B":"parietal emissary vein","C":"Internal jugular vein","D":"mastoid emissary vein","E":"external jugular vein"},"answer":"A"},{"id":"FIN_Q213","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":4,"stem":"If a person was unable to close the eyelids tightly due to nerve damage, the damaged nerve would be the","options":{"A":"Sympathetic fibers on the ophthalmic artery","B":"Superior division of the oculomotor","C":"Inferior division of the oculomotor","D":"Facial"},"answer":"D"},{"id":"FIN_Q214","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":5,"stem":"Face doesn't contain............","options":{"A":"Deep fascia","B":"Superficial fascia","C":"Bones","D":"Muscles"},"answer":"A"},{"id":"FIN_Q215","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":13,"lesson_title":"Face","q_num":6,"stem":"Skin over the zygomatic arch is supplied by:","options":{"A":"Zygomatic branch of facial nerve","B":"Ophthalmic branch of trigeminal nerve","C":"Maxillary branch of trigeminal nerve","D":"Mandibular branch of trigeminal nerve"},"answer":"C"},{"id":"FIN_Q216","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":14,"lesson_title":"Mastication Muscles","q_num":1,"stem":"A football player with head injury is brought to local emergency department. Physical examination and ad radiograph indicate a lesion of mandibular nerve. Which of the following muscles is most likely to be affected?","options":{"A":"Palatoglossus","B":"Medial pterygoid","C":"Geniohyoid","D":"Thyrohyoid"},"answer":"B"},{"id":"FIN_Q217","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":14,"lesson_title":"Mastication Muscles","q_num":2,"stem":"A 64-year-old man unable to open his mouth, which of the following muscles is mostly paralyzed?","options":{"A":"Lateral pterygoid.","B":"Masseter.","C":"Medial pterygoid.","D":"Temporalis."},"answer":"A"},{"id":"FIN_Q218","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":14,"lesson_title":"Mastication Muscles","q_num":3,"stem":"Difficulty in retraction of the mandible would indicate damage to which of the following muscles?","options":{"A":"Mylohyoid.","B":"Masseter.","C":"Temporalis.","D":"Medial pterygoid."},"answer":"C"},{"id":"FIN_Q219","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":14,"lesson_title":"Mastication Muscles","q_num":4,"stem":"A 64-year-old man is unable to retract his mandible after protruding it forward. Which of the following muscles is most likely paralyzed?","options":{"A":"Lateral pterygoid","B":"Medial pterygoid","C":"Temporalis","D":"Masseter"},"answer":"C"},{"id":"FIN_Q220","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":14,"lesson_title":"Mastication Muscles","q_num":5,"stem":"Paralysis of the lateral pterygoid muscle would result in difficulty performing which of the following actions?","options":{"A":"Closing the mouth","B":"Lowering the mandible","C":"Elevating the mandible","D":"Retracting the mandible"},"answer":"B"},{"id":"FIN_Q221","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":1,"stem":"A skull base fracture injures the nerve that is responsible for the clenching of teeth. Through which opening in the skull does this nerve exit?","options":{"A":"Foramen lacerum","B":"Foramen ovale","C":"Foramen spinosum","D":"Jugular foramen"},"answer":"B"},{"id":"FIN_Q222","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":2,"stem":"After removal of impacted lower third molar teeth, the patient suffered from loss of sensation on the tip of his tongue, due to injury of which of the following nerves?","options":{"A":"Auriculo-temporal.","B":"Inferior alveolar.","C":"Lingual.","D":"Nerve to mylohyoid."},"answer":"C"},{"id":"FIN_Q223","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":3,"stem":"A cranial fracture through the foramen ovale that compresses the enclosed nerve, which of the following muscles is affected?","options":{"A":"Orbicularis oris.","B":"Orbicularis oculi.","C":"Buccinator.","D":"Mylohyoid."},"answer":"D"},{"id":"FIN_Q224","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":4,"stem":"To drill mandibular tooth without causing undue pain, a dentist has injected an anesthetic into the space located between the medial pterygoid muscle and the mandible near the lingula. The anesthesia would affect which of the following in addition to the mandibular teeth?","options":{"A":"Back of tongue.","B":"External ear.","C":"Maxillary incisor teeth.","D":"Skin of chin."},"answer":"D"},{"id":"FIN_Q225","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":5,"stem":"Which of the following nerves carries parasympathetic postganglionic to the parotid gland?","options":{"A":"Auriculotemporal.","B":"Inferior alveolar.","C":"Lingual.","D":"Nerve to mylohyoid."},"answer":"A"},{"id":"FIN_Q226","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":6,"stem":"A dentist gives an injection to block the inferior alveolar nerve. If the anesthetic spreads to its branches, which muscle will also be affected?","options":{"A":"Mylohyoid","B":"Masseter","C":"Sternomastoid","D":"Medial pterygoid"},"answer":"A"},{"id":"FIN_Q227","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":7,"stem":"A motorcyclist had a skull fracture through the foramen ovale. Which nerve is most likely injured?","options":{"A":"Facial nerve","B":"Mandibular nerve","C":"Maxillary nerve","D":"Accessory nerve"},"answer":"B"},{"id":"FIN_Q228","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":8,"stem":"Loss of taste sensation from the anterior two-thirds of the tongue indicates injury to which nerve?","options":{"A":"Auriculo-temporal","B":"Lingual","C":"Inferior alveolar","D":"Nerve to mylohyoid"},"answer":"B"},{"id":"FIN_Q229","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":9,"stem":"Postganglionic parasympathetic fibers reach the parotid gland through which nerve?","options":{"A":"Inferior alveolar","B":"Lingual","C":"Nerve to mylohyoid","D":"Auriculotemporal"},"answer":"D"},{"id":"FIN_Q230","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":15,"lesson_title":"Mandibular Nerve","q_num":10,"stem":"In the infratemporal fossa, the lingual nerve is joined by which of the following nerves?","options":{"A":"Chorda tympani","B":"Auriculotemporal","C":"Glossopharyngeal","D":"Nerve to mylohyoid"},"answer":"A"},{"id":"FIN_Q231","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":16,"lesson_title":"Maxillary Nerve","q_num":1,"stem":"Fracture of the skull base involving foramen rotundum and affecting the enclosed nerve, which of the following injuries would you expect in this case?","options":{"A":"Inability to open the eye.","B":"Inability to close the mouth.","C":"Loss of sensation of chin area.","D":"Loss of sensation of the midface."},"answer":"D"},{"id":"FIN_Q232","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":16,"lesson_title":"Maxillary Nerve","q_num":2,"stem":"After a fracture of the infraorbital foramen, a patient loses sensation over the lower eyelid, side of the nose, and upper lip. Which branch of the maxillary nerve is affected?","options":{"A":"Zygomatic","B":"Infraorbital","C":"Meningeal","D":"Ganglionic"},"answer":"B"},{"id":"FIN_Q233","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":17,"lesson_title":"Pterygopalatine Ganglion","q_num":1,"stem":"A medical student suffers from dry cornea due to loss of tears. Investigations reveals damage to the preganglionic parasympathetic secretomotor fibers supplying the lacrimal gland. These fibers pass with the following nerve:","options":{"A":"Oculomotor","B":"Ophthalmic","C":"Facial","D":"Maxillary","E":"Glossopharyngeal"},"answer":"C"},{"id":"FIN_Q234","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":17,"lesson_title":"Pterygopalatine Ganglion","q_num":2,"stem":"Dryness of the nasal mucosa, palate, and eyes is a classic sign of damage to which autonomic ganglion?","options":{"A":"Ciliary","B":"Otic","C":"Submandibular","D":"Pterygopalatine"},"answer":"D"},{"id":"FIN_Q235","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":18,"lesson_title":"Maxillary Artery","q_num":1,"stem":"A patient suffering an intense hemorrhage in the parotid gland by lacerating the artery passing behind the neck of the mandible. Which artery was involved in the accident?","options":{"A":"Buccal.","B":"External carotid.","C":"Maxillary.","D":"Middle meningeal."},"answer":"C"},{"id":"FIN_Q236","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":1,"stem":"A 25-year-old male patient with spiking fever and orbital manifestations admitted to local hospital. After MRI examination the doctor reveals cavernous sinus thrombosis. Which of the following structures is most likely affected?","options":{"A":"Ophthalmic nerve","B":"Internal carotid artery","C":"Maxillary artery","D":"Abducent nerve"},"answer":"D"},{"id":"FIN_Q237","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":2,"stem":"A 40-year-old male presents to ear clinic with complaints of headache and dizziness. He has cavernous sinus thrombosis. Which of the following sinuses can transmits the thrombus to transverse sinus?","options":{"A":"Sphenoparietal","B":"Inter cavernous","C":"Superior petrosal","D":"Inferior petrosal"},"answer":"C"},{"id":"FIN_Q238","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":3,"stem":"Which one of the following nerves is not in relation to the cavernous sinus?","options":{"A":"Oculomotor","B":"Trochlear","C":"Abducent","D":"Ophthalmic","E":"Mandibular"},"answer":"E"},{"id":"FIN_Q239","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":4,"stem":"Which the dural venous sinus found on the floor of the middle cranial fossa?","options":{"A":"Sigmoid sinus","B":"Superior petrosal sinus","C":"Straight sinus","D":"Cavernous sinus","E":"Occipital sinus"},"answer":"D"},{"id":"FIN_Q240","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":5,"stem":"During childbirth, an excessive anteroposterior compression of the head tears the anterior attachment of the falx cerebri to the frontal bone with subsequent profuse bleeding. This bleeding is likely to be from which of the following venous sinuses?","options":{"A":"occipital sinus","B":"sigmoid sinus","C":"straight sinus","D":"superior sagittal sinus","E":"transverse sinus"},"answer":"D"},{"id":"FIN_Q241","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":6,"stem":"A 38-year-old woman with a history of untreated sinusitis presents with periorbital swelling, headache, and fever. Examination reveals chemosis and reduced extraocular movements. A diagnosis of cavernous sinus thrombosis is made. Which of the following is the most likely source of infection spreading to the cavernous sinus in this patient?","options":{"A":"Superior ophthalmic vein","B":"Basilar venous plexus","C":"Inferior petrosal sinus","D":"Transverse sinus"},"answer":"A"},{"id":"FIN_Q242","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":8,"stem":"Which venous sinus primarily drains blood from the orbit?","options":{"A":"Cavernous sinus","B":"Straight sinus","C":"Superior sagittal sinus","D":"Transverse sinus"},"answer":"A"},{"id":"FIN_Q243","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":9,"stem":"Male patient attended to hospital suffers from spiking fever and orbital manifestations.His MRI showed Cavernous sinus thrombosis,which of the following nerves is normal?","options":{"A":"III","B":"IV","C":"VI","D":"VII"},"answer":"D"},{"id":"FIN_Q244","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":10,"stem":"A 25-year-old male patient with spiking fever and orbital manifestations admitted to local hospital. After MRI examination the doctor reveals cavernous sinus thrombosis which of the following structures is most likely affected?","options":{"A":"Ophthalmic nerve","B":"Internal carotid A.","C":"Maxillary artery","D":"Abducent nerve"},"answer":"D"},{"id":"FIN_Q245","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":11,"stem":"A 38-year-old patient has an infectious inflammation of cavernous sinus affecting its nerve contents. Which of the following nerves is intact with normal function?","options":{"A":"Occulomotor.","B":"Mandibular.","C":"Maxillary.","D":"Trochlear."},"answer":"B"},{"id":"FIN_Q246","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":12,"stem":"In a case of tumor in the lateral wall of cavernous sinus, affecting its contents, which of the following nerves is affected?","options":{"A":"Facial","B":"Abducent","C":"Glossopharyngeal","D":"Oculomotor"},"answer":"D"},{"id":"FIN_Q247","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":19,"lesson_title":"Dural Venous Sinuses","q_num":13,"stem":"A 39-year-old woman presents to your clinic with complaints of headache and dizziness. She has an infection of a cranial dural sinus. The sinus that lies in the margin of the tentorium cerebelli and runs from the posterior end of the cavernous sinus to the transverse sinus is infected. Which of the following sinuses is affected by inflammation?","options":{"A":"Straight sinus","B":"Inferior sagittal sinus","C":"Sphenoparietal sinus","D":"Superior petrosal sinus"},"answer":"D"},{"id":"FIN_Q248","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":1,"stem":"A 25-year-old male with car accident admitted to local emergency department. After MRI examination showed bleeding from middle meningeal artery. Which of the following conditions is the most likely diagnosis?","options":{"A":"Subdural hematoma","B":"Extra dural hematoma","C":"Quadriplegia","D":"Contusion of brain tissue"},"answer":"B"},{"id":"FIN_Q249","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":2,"stem":"40 years old woman presented with hearing loss in the left side after a trauma to the head. Imaging revealed fracture of petrous fracture on the right temporal bone and left temporal extradural hematoma. In this case which of the following arteries could be the source of the hematoma?","options":{"A":"Mandibular nerve","B":"Middle meningeal artery","C":"Accessory meningeal artery","D":"Maxillary nerve"},"answer":"B"},{"id":"FIN_Q250","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":3,"stem":"Fracture base of the skull affects foramen spinosum, which of the following structures could be injured?","options":{"A":"Accessory meningeal artery","B":"Middle meningeal artery","C":"Mandibular nerve foramen ovale","D":"Maxillary nerve"},"answer":"B"},{"id":"FIN_Q251","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":4,"stem":"A crush injury of the skull causing extradural hematoma. Which of the following arteries is most likely damaged?","options":{"A":"Anterior cerebral","B":"Posterior cerebral","C":"Accessory meningeal","D":"Middle meningeal"},"answer":"D"},{"id":"FIN_Q252","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":5,"stem":"Extradural hemorrhage is caused by rupture of which artery?","options":{"A":"Anterior cerebral artery","B":"Internal carotid artery","C":"Middle meningeal artery","D":"Superior cerebral vein","E":"Middle cerebral artery"},"answer":"C"},{"id":"FIN_Q253","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":6,"stem":"A 38-year-old woman with a history of untreated sinusitis presents with periorbital swelling, headache, and fever. Examination reveals chemosis and reduced extraocular movements. A diagnosis of cavernous sinus thrombosis is made. Which of the following is the most likely source of infection spreading to the cavernous sinus in this patient?","options":{"A":"Superior ophthalmic vein","B":"Basilar venous plexus","C":"Inferior petrosal sinus","D":"Transverse sinus"},"answer":"A"},{"id":"FIN_Q254","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":7,"stem":"The middle meningeal artery enters the cranial cavity through which foramen?","options":{"A":"Foramen magnum","B":"Foramen spinosum","C":"Foramen ovale","D":"Foramen rotundum"},"answer":"B"},{"id":"FIN_Q255","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":20,"lesson_title":"Middle Meningeal Artery","q_num":8,"stem":"Trauma to the pterion can lead to rupture of which artery?","options":{"A":"Anterior cerebral artery","B":"Posterior cerebral artery","C":"Middle meningeal artery","D":"Internal carotid artery"},"answer":"C"},{"id":"FIN_Q256","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":24,"lesson_title":"Vagus Nerve X","q_num":1,"stem":"Fracture base of skull that affects the jugular foramen. Which of the following cranial nerves is affected?","options":{"A":"V","B":"VII","C":"X","D":"XII"},"answer":"C"},{"id":"FIN_Q257","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":25,"lesson_title":"Accessory Nerve XI","q_num":1,"stem":"Which of the followig nerves is purely motor?","options":{"A":"X","B":"VIII","C":"XI","D":"IX"},"answer":"C"},{"id":"FIN_Q258","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":26,"lesson_title":"Hypoglossal Nerve XII","q_num":1,"stem":"When asking the patient to protrude his tongue and deviates to left side would you expect the lesion in which of the following cranial nerves?","options":{"A":"Right glossopharyngeal.","B":"Left glossopharyngeal.","C":"Right hypoglossal","D":"Left hypoglossal"},"answer":"D"},{"id":"FIN_Q259","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":26,"lesson_title":"Hypoglossal Nerve XII","q_num":2,"stem":"Fracture base of skull that affect the jugular foramen. Which of the following cranial nerves is normally functioning?","options":{"A":"IX","B":"X","C":"XI","D":"XII"},"answer":"D"},{"id":"FIN_Q260","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":26,"lesson_title":"Hypoglossal Nerve XII","q_num":3,"stem":"A 40-year-old man had a stroke and his tongue deviated to the right side on protrusion. Which of the following cranial nerves is affected?","options":{"A":"Right hypoglossal.","B":"Left hypoglossal.","C":"Right glossopharyngeal.","D":"Left glossopharyngeal."},"answer":"A"},{"id":"FIN_Q261","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":26,"lesson_title":"Hypoglossal Nerve XII","q_num":4,"stem":"When asking the patient to protrude his tongue, the tongue deviates to right side. What is the side of lesion?","options":{"A":"Right glossopharyngeal","B":"Left glossopharyngeal","C":"Right hypoglossal","D":"Left hypoglossal"},"answer":"C"},{"id":"FIN_Q262","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":27,"lesson_title":"Eye","q_num":1,"stem":"A patient is suffering from a mass compressing contents of superior orbital fissure inside the tendinous ring, which muscle you expect to be still functioning normally?","options":{"A":"Lateral rectus","B":"Medial rectus","C":"Superior oblique","D":"Inferior oblique"},"answer":"C"},{"id":"FIN_Q263","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":27,"lesson_title":"Eye","q_num":2,"stem":"A 45-year-old patient presents to the clinic with a complaint of double vision. During the examination, you find he is unable to look down and out with his right eye. Which extraocular muscle is most likely affected?","options":{"A":"Lateral rectus","B":"Superior oblique","C":"Medial rectus","D":"Inferior oblique"},"answer":"B"},{"id":"FIN_Q264","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":27,"lesson_title":"Eye","q_num":3,"stem":"Sudden blindness in an elderly patient is most likely caused by the occlusion of which artery?","options":{"A":"Anterior cerebral","B":"Anterior ethmoidal","C":"Supraorbital","D":"Ophthalmic"},"answer":"D"},{"id":"FIN_Q265","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":27,"lesson_title":"Eye","q_num":4,"stem":"Corneal transparency is due to which of the following?","options":{"A":"Avascularity of the cornea","B":"Cornea is rich in myelinated nerves","C":"Irregular arrangement of collagen bundles","D":"Vitamin A increases corneal keratinization"},"answer":"A"},{"id":"FIN_Q266","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":1,"stem":"35-year-old female suddenly complained of an attack of bleeding from her right ear (otorrhagia). An ENT specialist packed the ear and after removal of the pack found an aural polyp. The patient also complained of pulsatile tinnitus in the right ear of 2 years duration and a change in her voice of 2 months duration. What is the blood vessel related to middle ear which is the most likely cause of this pulsatile tinnitus?","options":{"A":"External jugular vein","B":"External carotid artery","C":"Internal jugular vein","D":"Retromandibular vein"},"answer":"C"},{"id":"FIN_Q267","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":2,"stem":"Which of the following structures transforms vibrations of the ossicles into waves of fluid in the cochlea?","options":{"A":"Oval window","B":"Round window","C":"Saccule","D":"Utricle"},"answer":"A"},{"id":"FIN_Q268","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":3,"stem":"Which of the following fluids housed in the bony labyrinth?","options":{"A":"Plasma","B":"Endolymph","C":"Perilymph","D":"Lymph"},"answer":"C"},{"id":"FIN_Q269","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":4,"stem":"The ossicles of the ear are located in which compartment?","options":{"A":"Outer ear","B":"Middle ear","C":"Inner ear","D":"Cochlea"},"answer":"B"},{"id":"FIN_Q270","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":5,"stem":"A 45-year-old patient suffering from mastoid carcinoma that compresses the middle ear cavity with its contents. Which is the following is normally functioning?","options":{"A":"Malleus.","B":"Chorda tympani.","C":"Stapedius.","D":"Semicircular canal."},"answer":"D"},{"id":"FIN_Q271","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":28,"lesson_title":"Ear","q_num":6,"stem":"A-67-year-old patient suffering from hyperacusis (unusual tolerance to ordinary environmental I sounds) due to injury of muscles that decrease the transmission Which of the following nerves is most likely affected Of sound ?","options":{"A":"Vagus","B":"Glossopharyngeal","C":"Mandibular","D":"Hypoglossal"},"answer":"C"},{"id":"FIN_Q272","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":1,"stem":"5-year-old boy is admitted to the hospital with otitis media. Otoscopic examination reveals a bulging and inflamed eardrum. It is decided to incise the tympanic membrane to relieve the painful pressure and allow drainage of the infection. The best location to make (myringotomy) was done to avoid injury of which of the following nerves?","options":{"A":"Facial nerve","B":"Chorda tympani nerve","C":"Tympanic plexus","D":"Nerve to tensor tympani"},"answer":"B"},{"id":"FIN_Q273","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":2,"stem":"An asymmetrical fascial expression is the sign for paralysis of which of the following cranial nerves?","options":{"A":"V","B":"VI","C":"VII","D":"VIII"},"answer":"C"},{"id":"FIN_Q274","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":3,"stem":"An asymmetrical fascial expression is the sign for paralysis of which of the following cranial nerves?","options":{"A":"V","B":"VI","C":"X","D":"VII"},"answer":"D"},{"id":"FIN_Q275","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":4,"stem":"In operations of parotid gland; your main concern is to protect which of the following cranial nerves?","options":{"A":"VI","B":"IVII","C":"VII","D":"XI"},"answer":"C"},{"id":"FIN_Q276","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":5,"stem":"A localized tumor in stylomastold foremion with attest which of the following","options":{"A":"V","B":"VI","C":"VII","D":"X"},"answer":"C"},{"id":"FIN_Q277","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":6,"stem":"A medical student suffers from dry cornea due to loss of tears. Investigations reveals damage to the preganglionic parasympathetic secretomotor fibers supplying the lacrimal gland. These fibers pass with the following nerve:","options":{"A":"Oculomotor","B":"Ophthalmic","C":"Facial","D":"Maxillary","E":"Glossopharyngeal"},"answer":"C"},{"id":"FIN_Q278","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":7,"stem":"A 37-year-old man suffered a direct blow to his head, resulting in a fracture to middle cranial fossa that injured greater petrosal nerve. Which of the following injuries would you expect to result from this injury?","options":{"A":"Decreased parotid gland secretions.","B":"Dryness in nose and palate.","C":"Increased lacrimal gland secretions.","D":"Loss of sensation of pharynx."},"answer":"B"},{"id":"FIN_Q279","subj_id":"fin_anat","subj_name":"Anatomy (Final)","short":"Anat","lesson_num":29,"lesson_title":"Facial Nerve VII","q_num":8,"stem":"Which nerve arises from the facial nerve at the geniculate ganglion within the facial canal?","options":{"A":"Chorda tympani","B":"Motor branch to the stapedius muscle","C":"Greater superficial petrosal","D":"Lingual"},"answer":"C"},{"id":"FIN_Q280","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":1,"stem":"Nissl bodies within nerve cells are:","options":{"A":"Clusters of synaptic vesicles","B":"Microtubules and microfilaments","C":"Rough endoplasmic reticulum and ribosomes","D":"Smooth endoplasmic reticulum and ribosomes"},"answer":"C"},{"id":"FIN_Q281","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":2,"stem":"According to the number of processes in a nerve cell, olfactory epithelium represents which of the following types?","options":{"A":"Unipolar","B":"Pseudounipolar","C":"Bipolar","D":"Multipolar"},"answer":"C"},{"id":"FIN_Q282","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":3,"stem":"According to the number of processes in nerve cells, olfactory epithelium represents which of the following types?","options":{"A":"Unipolar","B":"Pseudounipolar","C":"Bipolar","D":"Multipolar"},"answer":"C"},{"id":"FIN_Q283","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":4,"stem":"Nissl bodies within neurons are:","options":{"A":"Well-developed Golgi apparatus","B":"Numerous scattered mitochondria","C":"Extensive aggregation of smooth endoplasmic reticulum","D":"Abundant neurofilaments","E":"Well-developed rough endoplasmic reticulum and free ribosomes"},"answer":"E"},{"id":"FIN_Q284","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":5,"stem":"Which of the following organelles are not present in axon?","options":{"A":"Smooth endoplasmic reticulum","B":"Rough endoplasmic reticulum","C":"Intermediate filaments","D":"Golgi apparatus"},"answer":"D"},{"id":"FIN_Q285","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":6,"stem":"Which type of neurons are Purkinje cells?","options":{"A":"Pyramidal","B":"Pyriform","C":"Stellate","D":"Bipolar"},"answer":"B"},{"id":"FIN_Q286","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":7,"stem":"Which of the following organelles are not present in dendrites?","options":{"A":"Golgi apparatus","B":"Rough endoplasmic reticulum","C":"Intermediate filaments","D":"Smooth endoplasmic reticulum"},"answer":"A"},{"id":"FIN_Q287","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":8,"stem":"Which type of neurons are present in dorsal root ganglia?","options":{"A":"Unipolar","B":"Bipolar","C":"Multipolar","D":"Pseudounipolar"},"answer":"D"},{"id":"FIN_Q288","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":9,"stem":"Information is carried away from the neuron cell body by the:","options":{"A":"dendrite","B":"axon","C":"myelin","D":"ganglion"},"answer":"B"},{"id":"FIN_Q289","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":10,"stem":"Nissl bodies consist of:","options":{"A":"Clusters of synaptic vesicles.","B":"Microtubules and microfilaments.","C":"Rough endoplasmic reticulum and ribosomes.","D":"Golgi bodies."},"answer":"C"},{"id":"FIN_Q290","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":11,"stem":"Which of the following structures lack in the dendrites of the nerve cell?","options":{"A":"Microtubules","B":"Golgi complex","C":"Mitochondria","D":"SER"},"answer":"B"},{"id":"FIN_Q291","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":12,"stem":"According to the shape of the nerve cell, Purkinje cells of cerebellum represent which of the following types?","options":{"A":"Pyramidal","B":"Stellate","C":"Pyriform","D":"Polygonal"},"answer":"C"},{"id":"FIN_Q292","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":1,"lesson_title":"Classification of Nervous Tissue","q_num":13,"stem":"A neuron sample under electron microscopy shows numerous 24 nm structures that play a role in transporting synaptic vesicles. What are these structures?","options":{"A":"Neurofilaments","B":"Microtubules","C":"Microfilaments","D":"Actin filaments"},"answer":"B"},{"id":"FIN_Q293","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":1,"stem":"In the central nervous system, myelin is produced and maintained by which of the following cells?","options":{"A":"Astrocytes","B":"Microglia","C":"Oligodendroglia","D":"Schwann cells"},"answer":"C"},{"id":"FIN_Q294","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":2,"stem":"In the peripheral nervous system, the myelin sheath is formed by which of the following cells?","options":{"A":"Schwann cells","B":"Oligodendrocytes","C":"Ependymal cells","D":"Satellite cells"},"answer":"A"},{"id":"FIN_Q295","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":3,"stem":"Which of the following cells provides myelin sheath for a segment of one axon only?","options":{"A":"Oligodendroglia","B":"Astrocytes","C":"Schwann cells","D":"Ependymal cell","E":"Satellite cell"},"answer":"C"},{"id":"FIN_Q296","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":4,"stem":"Which of the following cells are responsible for CNS myelination?","options":{"A":"Schwann cells","B":"Astrocytes","C":"Oligodendroglia","D":"Ependymal cells","E":"Microglia"},"answer":"C"},{"id":"FIN_Q297","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":5,"stem":"In the peripheral nervous system, myelin sheath is formed by which of the following cells?","options":{"A":"Schwann cells","B":"Oligodendrocytes","C":"Ependymal cells","D":"Satellite cells"},"answer":"A"},{"id":"FIN_Q298","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":6,"stem":"According to myelination, nerve fibers of white matter of the CNS are classified in which of the following?","options":{"A":"Naked nerve fibers","B":"Unmyelinated with neurolemma","C":"Myelinated without neurolemma","D":"Myelinated with neurolemma"},"answer":"C"},{"id":"FIN_Q299","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":7,"stem":"Which type of nerve fibers present inside the grey matter of the spinal cord?","options":{"A":"Naked fibers","B":"Unmyelinated with neurolemma","C":"Myelinated without neurolemma","D":"Myelinated with neurolemma"},"answer":"A"},{"id":"FIN_Q300","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":8,"stem":"Which of the following is the correct arrangement of the connective sheaths of a peripheral nerve from the superficial to deep?","options":{"A":"Endoneurium, perineurium, epineurium","B":"Perineurium, epineurium, endoneurium","C":"Epineurium, endoneurium, perineurium","D":"Epineurium, perineurium, endoneurium"},"answer":"D"},{"id":"FIN_Q301","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":9,"stem":"Which type of nerve fibers present inside the white matter of the CNS?","options":{"A":"Naked fibers","B":"Unmyelinated with neurolemma","C":"Myelinated without neurolemma","D":"Myelinated with neurolemma"},"answer":"C"},{"id":"FIN_Q302","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":10,"stem":"Which of the following is the correct arrangement of the connective sheaths of a peripheral nerve from the deep to superficial?","options":{"A":"Endoneurium, perineurium, epineurium","B":"Perineurium, epineurium, endoneurium","C":"Epineurium, endoneurium, perineurium","D":"Epineurium, perineurium, endoneurium"},"answer":"A"},{"id":"FIN_Q303","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":11,"stem":"The gap between two adjacent myelin segments along an axon is called the:","options":{"A":"Axolemma","B":"Internode","C":"Axonal cleft","D":"Node of Ranvier"},"answer":"D"},{"id":"FIN_Q304","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":12,"stem":"A neuron\u2019s axon hillock is examined and found to lack basophilic staining. Which cytoplasmic structure is absent here?","options":{"A":"Mitochondria","B":"Nissl bodies","C":"Neurofilaments","D":"Microtubules"},"answer":"B"},{"id":"FIN_Q305","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":13,"stem":"Regarding autonomic ganglia, which of the following statements is TRUE?","options":{"A":"Have large pseudounipolar neurons","B":"Contain few satellite cells","C":"Covered by thick CT capsule","D":"Have no synapse"},"answer":"B"},{"id":"FIN_Q306","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":2,"lesson_title":"Nerve Fiber & Nerve Trunk","q_num":14,"stem":"Unmyelinated nerve fibers with neurolemma are seen in which of the following?","options":{"A":"Peripheral nerves","B":"White matter of the CNS","C":"in sympathetic nerve fibers","D":"In gray matter of the CNS"},"answer":"C"},{"id":"FIN_Q307","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":1,"stem":"Which of the following is false about sympathetic ganglia?","options":{"A":"Neurons are small in size","B":"Absence of cell groups","C":"Absence of myelinated fibers","D":"Numerous satellite cells"},"answer":"D"},{"id":"FIN_Q308","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":2,"stem":"Regarding autonomic ganglia, which of the following statements is true?","options":{"A":"Have large pseudounipolar neurons","B":"Contain few satellite cells","C":"Covered by a thick CT capsule","D":"Have no synapse"},"answer":"B"},{"id":"FIN_Q309","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":3,"stem":"Which of the following presents in the sympathetic ganglia?","options":{"A":"Have a thick capsule","B":"Have multipolar neurons","C":"Their neurons are large in size","D":"Contain numerous satellite cells"},"answer":"B"},{"id":"FIN_Q310","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":4,"stem":"Sensory ganglia are characterized by the presence of:","options":{"A":"Multipolar neurons","B":"Many synapses","C":"Numerous satellite cells","D":"Thin capsule"},"answer":"C"},{"id":"FIN_Q311","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":5,"stem":"Small cells closely associated with neurons in peripheral ganglia. What are these cells?","options":{"A":"satellite cells","B":"pyramidal cells","C":"postganglionic cells","D":"autonomic cells"},"answer":"A"},{"id":"FIN_Q312","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":6,"stem":"Concerning the autonomic ganglion, all are true, EXCEPT:","options":{"A":"Contains multipolar nerve cells.","B":"Nerve cells are diffusely scattered.","C":"Contains few satellite cells.","D":"Nerve fibers are thick and myelinated & unmyelinated.","E":"None of the above."},"answer":"D"},{"id":"FIN_Q313","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":3,"lesson_title":"Ganglia","q_num":7,"stem":"Which of the following best describes the neurons of sympathetic ganglia?","options":{"A":"Bipolar","B":"Motor","C":"Multipolar","D":"Pseudounipolar"},"answer":"C"},{"id":"FIN_Q314","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":4,"lesson_title":"Synapses","q_num":1,"stem":"Which of the following represents the presynaptic part of the chemical synapse?","options":{"A":"Terminal bulb","B":"Nerve cell body","C":"Synaptic cleft","D":"Target cell membrane"},"answer":"A"},{"id":"FIN_Q315","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":4,"lesson_title":"Synapses","q_num":2,"stem":"Using the electron microscope, you observe a thickened, electron-dense membrane at the terminal bulb of an axon. Which is this structure?","options":{"A":"Synaptic cleft","B":"Presynaptic membrane","C":"Postsynaptic membrane","D":"Axon hillock"},"answer":"B"},{"id":"FIN_Q316","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":1,"stem":"Which is true about fibrous astrocytes?","options":{"A":"Found in PNS","B":"Found in both grey matter and white matter","C":"Found in white matter only in CNS","D":"Found in grey matter only"},"answer":"C"},{"id":"FIN_Q317","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":2,"stem":"Which of the following glial cells is believed to be functionally related to macrophages?","options":{"A":"Astrocytes","B":"Ependymal cells","C":"Oligodendrocytes","D":"Microglia"},"answer":"D"},{"id":"FIN_Q318","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":3,"stem":"Which of the following glial cell types share in the formation of the blood-brain barrier?","options":{"A":"Astrocytes","B":"Ependymal cells","C":"Oligodendrocytes","D":"Microglia"},"answer":"A"},{"id":"FIN_Q319","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":4,"stem":"Which is true about fibrous astrocyte?","options":{"A":"Found in PNS","B":"Found in both grey matter and white matter","C":"Found in white matter only","D":"Found in grey matter only"},"answer":"C"},{"id":"FIN_Q320","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":5,"stem":"Which of the following glial cell types share in formation of blood brain barrier?","options":{"A":"Astrocytes","B":"Ependymal cells","C":"Oligodendrocytes","D":"Microglia"},"answer":"A"},{"id":"FIN_Q321","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":6,"stem":"Which of the following glial cell types lines the central canal of the spinal cord?","options":{"A":"Astrocyte","B":"Oligodendroglia","C":"Ependymal cell","D":"Schwann cell"},"answer":"C"},{"id":"FIN_Q322","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":7,"stem":"Which of the following glial cell types is believed to be functionally related to macrophages?","options":{"A":"Astroglia","B":"Oligodendroglia","C":"Microglia","D":"Schwann cells"},"answer":"C"},{"id":"FIN_Q323","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":8,"stem":"Which of the following cell types forms myelin in the central nervous system?","options":{"A":"Astroglia","B":"Oligodendroglia","C":"Microglia","D":"Schwann cells"},"answer":"B"},{"id":"FIN_Q324","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":9,"stem":"Which type of neuroglia shares in the formation of the blood CSF barrier?","options":{"A":"Microglia","B":"Astrocytes","C":"Ependymal cells","D":"Oligodendrocytes"},"answer":"C"},{"id":"FIN_Q325","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":10,"stem":"Which of the following glial cells is believed to be functionally related to macrophages?","options":{"A":"Astrocytes","B":"Ependymal cells","C":"Oligodendrocytes","D":"Microglia"},"answer":"D"},{"id":"FIN_Q326","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":11,"stem":"Which of the following best describes the function of microglia in the central nervous system?","options":{"A":"Establishment of blood-brain barrier","B":"Support and nourishment of neurons","C":"Phagocytosis and defense against injury","D":"Secretion of cerebrospinal fluid"},"answer":"C"},{"id":"FIN_Q327","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":12,"stem":"Which of the following glial cell types lines the central canal of spinal cord?","options":{"A":"Astrocyte","B":"Oligodendroglia","C":"Ependymal cell","D":"Schwann cell"},"answer":"C"},{"id":"FIN_Q328","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":13,"stem":"Which one of the following cells share in repair process of CNS injury?","options":{"A":"Microglia cells.","B":"Schwann cells.","C":"Ependymal cells.","D":"Astrocytes."},"answer":"D"},{"id":"FIN_Q329","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":14,"stem":"Which of the following cells are found in the peripheral nervous system?","options":{"A":"Oligodendroglia.","B":"Astrocytes.","C":"Microglia.","D":"Schwann cells."},"answer":"D"},{"id":"FIN_Q330","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":15,"stem":"Histological studies reveal demyelination in the CNS due to destruction of the cells responsible for myelin production. Which cells are affected?","options":{"A":"Schwann cells","B":"Oligodendroglia","C":"Astrocytes","D":"Satellite cells"},"answer":"B"},{"id":"FIN_Q331","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":5,"lesson_title":"Neuroglia","q_num":16,"stem":"A histological section shows small cells forming a thin layer around large neuronal cell bodies in a sensory ganglion. What is the function of these cells?","options":{"A":"Myelination","B":"Phagocytosis","C":"Nutrition and insulation","D":"CSF secretion"},"answer":"C"},{"id":"FIN_Q332","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":1,"stem":"Which of the following receptors is encapsulated?","options":{"A":"Free nerve endings","B":"Pacinian corpuscle","C":"Merkel's disc","D":"Peritrichial nerve ending"},"answer":"B"},{"id":"FIN_Q333","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":2,"stem":"Which of the following receptors can be stimulated by pain?","options":{"A":"Free nerve endings","B":"Meissner's corpuscle","C":"Ruffini corpuscle","D":"Peritrichial nerve endings"},"answer":"A"},{"id":"FIN_Q334","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":3,"stem":"Which of the following receptors can be stimulated by touch?","options":{"A":"Free nerve endings","B":"Pacinian corpuscle","C":"Muscle spindle","D":"Peritrichial nerve ending","E":"B,D"},"answer":"E"},{"id":"FIN_Q335","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":4,"stem":"Golgi tendon organs are considered as:","options":{"A":"Chemoreceptors.","B":"Mechanoreceptors.","C":"Photoreceptors.","D":"Proprioceptors."},"answer":"D"},{"id":"FIN_Q336","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":5,"stem":"All the following receptors are situated in the dermis, EXCEPT:","options":{"A":"Krause corpuscle.","B":"Pacinian corpuscle.","C":"Ruffini corpuscle.","D":"Merkel's disc."},"answer":"D"},{"id":"FIN_Q337","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":6,"lesson_title":"Nerve Endings","q_num":6,"stem":"Receptors are specialized structure at the nerve terminals, what characterize free nerve endings compared to other sensory receptors?","options":{"A":"They are always encapsulated","B":"They are associated with non-neural cells","C":"They lack surrounding specialized structures","D":"They respond only to vibration"},"answer":"C"},{"id":"FIN_Q338","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":1,"stem":"The arachnoid mater of the CNS is primarily composed of which of the following tissue?","options":{"A":"Elastic highly vascular connective tissue","B":"Delicate nonvascular connective tissue","C":"Reticular nonvascular connective tissue","D":"Delicate highly vascular connective tissue"},"answer":"B"},{"id":"FIN_Q339","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":2,"stem":"The inner meningeal layer is formed of:","options":{"A":"Fibroblasts only","B":"Fibroblasts and collagen fibers","C":"Osteoprogenitor cells","D":"Border cells and elastic fibers"},"answer":"B"},{"id":"FIN_Q340","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":3,"stem":"Which of the following intercellular junctions is essential for maintaining the integrity of the blood-brain barrier?","options":{"A":"Gap junctions","B":"Hemidesmosomes","C":"Tight junctions","D":"Zonula adherens"},"answer":"C"},{"id":"FIN_Q341","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":4,"stem":"Which of the following cells share in the formation of brain CSF barrier in the ventricles?","options":{"A":"Fibroblasts","B":"Border cells","C":"Ependymal cells","D":"Endothelial cells"},"answer":"C"},{"id":"FIN_Q342","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":5,"stem":"Projection of arachnoid to dura mater is called:","options":{"A":"Blood brain barrier","B":"Choroid plexus","C":"Arachnoid villi","D":"Lymphatic vessels","E":"Leptomeninges"},"answer":"C"},{"id":"FIN_Q343","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":6,"stem":"Which of the following is NOT a part in blood brain barrier?","options":{"A":"The feet of astrocyte processes","B":"Basal lamina of the endothelial cells","C":"Endothelium of the blood capillaries","D":"Basal lamina of ependymal cells"},"answer":"D"},{"id":"FIN_Q344","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":7,"stem":"Which of the following cells constitute the covering of the choroid plexus?","options":{"A":"Oligodendrocyte","B":"Ependymal cell","C":"Microglia","D":"astrocyte"},"answer":"B"},{"id":"FIN_Q345","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":8,"stem":"Which of the following represent the area between dura matter and the periosteum of the vertebrae in the spinal cord?","options":{"A":"Epidural space.","B":"Subdural space","C":"Dural sinuses.","D":"Subarachnoid space."},"answer":"A"},{"id":"FIN_Q346","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":9,"stem":"Which of the following represents the outermost covering layer of meninges?","options":{"A":"Dura mater","B":"Arachnoid matter","C":"Pia mater","D":"Lepto-meninges"},"answer":"A"},{"id":"FIN_Q347","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":10,"stem":"Which of the following tissues constitute Dura mater?","options":{"A":"Loose connective tissue with CSF as ground substance.","B":"Dense fibrous connective tissue.","C":"White matter.","D":"A thin layer of cells and collagen adhering to outer surface of the brain."},"answer":"B"},{"id":"FIN_Q348","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":11,"stem":"Which meningeal layer is closest to the spinal cord?","options":{"A":"Dura mater","B":"Arachnoid mater","C":"Pia mater","D":"Epidural space"},"answer":"C"},{"id":"FIN_Q349","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":12,"stem":"Which of the following places is devoid of cerebrospinal fluid?","options":{"A":"The subarachnoid space","B":"The third ventricle of the brain","C":"The epidural space","D":"The central canal of the spinal cord"},"answer":"C"},{"id":"FIN_Q350","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":13,"stem":"35- Which of the following cell types lines the ventricles and forms the primary site of cerebrospinal fluid production?","options":{"A":"Ependymal cells","B":"Microglia","C":"Astrocytes","D":"Oligodendroglia"},"answer":"A"},{"id":"FIN_Q351","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":7,"lesson_title":"Meninges and Brain Barrier","q_num":14,"stem":"36- Which type of connective tissue is present in the dura mater?","options":{"A":"Poorly vascularized connective tissue","B":"Delicate Highly vascularized connective tissue","C":"Dense connective tissue","D":"Delicate nonvascular connective tissue"},"answer":"C"},{"id":"FIN_Q352","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":8,"lesson_title":"Spinal Cord","q_num":1,"stem":"In the central nervous system, the term nucleus refers to which of the following?","options":{"A":"Bundles of functionally related lemnisci","B":"Bundles of functionally related axons","C":"Aggregates of glial cells","D":"Aggregates of nerve cell bodies"},"answer":"D"},{"id":"FIN_Q353","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":8,"lesson_title":"Spinal Cord","q_num":2,"stem":"Which tract of the following is a long ascending tract?","options":{"A":"Rubrospinal","B":"Spinotectal","C":"Olivispinal","D":"Sulcomarginal"},"answer":"B"},{"id":"FIN_Q354","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":1,"stem":"Lateral cuneate nucleus is present at which of the following levels?","options":{"A":"Superior colliculus","B":"Open medulla","C":"Closed medulla motor","D":"Closed medulla sensory"},"answer":"D"},{"id":"FIN_Q355","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":2,"stem":"Medial longitudinal bundle is formed by the union of:","options":{"A":"Ventral vestibulospinal with sulcomarginal T","B":"Ventral tectospinal with sulcomarginal T","C":"Ventral reticulospinal with sulcomarginal T","D":"Lateral vestibulospinal with sulcomarginal T"},"answer":"A"},{"id":"FIN_Q356","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":3,"stem":"At which level of the brainstem can we see the trapezoid body?","options":{"A":"Pons lemnisci level","B":"Pons trigeminal level","C":"Facial level","D":"Inferior colliculus"},"answer":"C"},{"id":"FIN_Q357","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":4,"stem":"Ventral tegmental decussation is usually formed by the crossing of which of the following tracts?","options":{"A":"Ventral spinocerebellar tract","B":"Rubrospinal tract","C":"Tectospinal tracts","D":"Olivospinal tract"},"answer":"B"},{"id":"FIN_Q358","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":5,"stem":"Inferior olive nucleus is present in:","options":{"A":"Superior colliculus","B":"Pons inferior level","C":"Closed medulla motor","D":"Open medulla"},"answer":"D"},{"id":"FIN_Q359","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":6,"stem":"Which of the following nuclei is considered as the origin of lateral lemniscus?","options":{"A":"Main sensory and mesencephalic nuclei","B":"Dorsal and ventral cochlear nuclei","C":"Gracile and cuneate nuclei","D":"Substantia gelatinosa of Rolandi and main sensory nuclei"},"answer":"B"},{"id":"FIN_Q360","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":7,"stem":"Dorsal tegmental decussation is formed by decussation of which tract?","options":{"A":"Olivospinal tract","B":"Rubrospinal tract","C":"Ventral spinocerebellar tract","D":"Tectospinal tract"},"answer":"D"},{"id":"FIN_Q361","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":8,"stem":"Dorsal tegmental decussation is formed by crossing of which of the following tracts?","options":{"A":"Ventral spinocerebellar","B":"Dorsal spinocerebellar","C":"Tectospinal","D":"Rubrospinal"},"answer":"C"},{"id":"FIN_Q362","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":9,"stem":"Corticospinal tract is usually pass in pons in which in the following form?","options":{"A":"Pyramid","B":"Bundles","C":"Crossed fiber","D":"Corona radiata"},"answer":"B"},{"id":"FIN_Q363","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":10,"stem":"Medial longitudinal bundle is formed by union of which tracts?","options":{"A":"Lateral vestibulospinal with sulcomarginal tract","B":"Ventral vestibulospinal with sulcomarginal tract","C":"Ventral tectospinal with sulcomarginal tract","D":"Lateral tectospinal with sulcomarginal tract"},"answer":"B"},{"id":"FIN_Q364","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":11,"stem":"We can see trapezoid body in which level of brain stem?","options":{"A":"Open medulla","B":"Pons inferior level","C":"Pons middle level","D":"Pons superior level"},"answer":"B"},{"id":"FIN_Q365","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":12,"stem":"Superior cerebellar decussation is formed by decussation of which tract?","options":{"A":"Dorsal spinocerebellar tract","B":"Spinotectal tract","C":"Ventral spinocerebellar tract","D":"Tectospinal tract"},"answer":"C"},{"id":"FIN_Q366","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":13,"stem":"The middle 3/5 of basis pedunculi is occupied by which of the following structure?","options":{"A":"Corticospinal fibers","B":"Lateral corticopontine fibers","C":"Medial corticobulbar fibers","D":"Substantia nigra"},"answer":"A"},{"id":"FIN_Q367","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":14,"stem":"Which of the following lemniscus is present in open medulla?","options":{"A":"Spinal lemniscus","B":"Lateral lemniscus","C":"Medial lemniscus","D":"Trigeminal lemniscus"},"answer":"C"},{"id":"FIN_Q368","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":15,"stem":"Inferior olive nucleus is present in which of the following brain stem level?","options":{"A":"Closed medulla sensory","B":"Facial level of pons","C":"Lemnisci level of pons","D":"Open medulla"},"answer":"D"},{"id":"FIN_Q369","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":9,"lesson_title":"Brain Stem","q_num":16,"stem":"We can detect all trigeminal nerve nuclei in which of the following level?","options":{"A":"Pons superior level","B":"Pons middle level","C":"Pons inferior level","D":"Midbrain superior colliculus"},"answer":"B"},{"id":"FIN_Q370","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":10,"lesson_title":"Eye","q_num":1,"stem":"Optic disc is usually devoid of:","options":{"A":"Rods only","B":"Cones only","C":"Rods and cones","D":"Retinal arteries","E":"Retinal veins"},"answer":"C"},{"id":"FIN_Q371","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":10,"lesson_title":"Eye","q_num":2,"stem":"A 62-year-old man presents with persistent headaches and gradual visual field loss in his right eye. Ophthalmic examination demonstrates high intraocular pressure. The patient is diagnosed with closed-angle glaucoma, caused by inadequate drainage of aqueous humor. Which of the following structures in the eye produces aqueous humor?","options":{"A":"Corneal endothelial cells","B":"Corneal epithelial cells","C":"Nonpigmented ciliary epithelium","D":"Pigmented ciliary epithelium"},"answer":"C"},{"id":"FIN_Q372","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":11,"lesson_title":"Ear","q_num":1,"stem":"The inner surface of the ear drum is covered by:","options":{"A":"Stratified squamous keratinized epithelium","B":"Stratified squamous non-keratinized epithelium","C":"Simple columnar epithelium","D":"Simple cuboidal epithelium"},"answer":"D"},{"id":"FIN_Q373","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":11,"lesson_title":"Ear","q_num":2,"stem":"Organ of Corti is usually located in:","options":{"A":"The vestibule","B":"Cochlear duct","C":"Scala vestibule","D":"Ampulla","E":"Scala tympani"},"answer":"B"},{"id":"FIN_Q374","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":11,"lesson_title":"Ear","q_num":3,"stem":"The inner surface of the tympanic membrane is usually covered by:","options":{"A":"Simple cuboidal epithelium","B":"Stratified squamous epithelium","C":"Simple columnar epithelium","D":"Simple squamous epithelium","E":"Stratified cuboidal epithelium"},"answer":"A"},{"id":"FIN_Q375","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":11,"lesson_title":"Ear","q_num":4,"stem":"A 6-year-old boy who does not respond when his mother calls him is brought in for evaluation. Large earwax masses are found to be plugging both of his ears. The major component of earwax, cerumen, is produced by which of the following structures in the external acoustic meatus?","options":{"A":"Eporine sweat gland","B":"Modified sweat gland","C":"Hair follicle","D":"Tympanic membrane"},"answer":"B"},{"id":"FIN_Q376","subj_id":"fin_hist","subj_name":"Histology (Final)","short":"Hist","lesson_num":11,"lesson_title":"Ear","q_num":5,"stem":"A 45-year-old patient suffering from mastoid carcinoma that compresses the middle ear cavity with its contents. Which is the following is normally functioning?","options":{"A":"Malleus.","B":"Chorda tympani.","C":"Stapedius.","D":"Semicircular canal."},"answer":"D"}];
+
+const SUBJECTS_META = [
+  { id: "fin_phys", name: "Physiology (Final)", dot: "phys" },
+  { id: "fin_anat", name: "Anatomy (Final)", dot: "anat" },
+  { id: "fin_hist", name: "Histology (Final)", dot: "hist" }
+];
+
+const PROGRESS_KEY = "cns-final-progress-v1";
+const OPTION_LABELS = ["A", "B", "C", "D", "E", "F"];
+
+const Q_MAP = new Map(QUESTIONS_DB.map(function (q) { return [q.id, q]; }));
+
+let selectedLessons = new Set();
+let answers = {};      // question id -> chosen original letter (kept across sessions)
+let session = null;    // { ids, orders, idx, finished, fresh, freshAnswers }
+let activeQuiz = [];   // questions of the current session, each with displayOrder
+let currentIndex = 0;
+
+function lessonKeyOf(q) { return q.subj_id + "_L" + q.lesson_num; }
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// ---------- persistence ----------
+function saveProgress() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      v: 1,
+      lessons: Array.from(selectedLessons),
+      answers: answers,
+      session: session,
+      updated: new Date().toISOString()
+    }));
+  } catch (e) {}
+}
+
+function loadProgress() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null"); } catch (e) { p = null; }
+  if (!p || p.v !== 1) return false;
+  if (Array.isArray(p.lessons)) {
+    selectedLessons = new Set(p.lessons.filter(function (k) { return typeof k === "string"; }));
+  }
+  if (p.answers && typeof p.answers === "object") {
+    Object.keys(p.answers).forEach(function (id) {
+      if (Q_MAP.has(id)) answers[id] = p.answers[id];
+    });
+  }
+  const s = p.session;
+  if (s && Array.isArray(s.ids)) {
+    const ids = s.ids.filter(function (id) { return Q_MAP.has(id); });
+    if (ids.length) {
+      session = {
+        ids: ids,
+        orders: (s.orders && typeof s.orders === "object") ? s.orders : {},
+        idx: Math.max(0, s.idx | 0),
+        finished: !!s.finished,
+        fresh: !!s.fresh,
+        freshAnswers: (s.freshAnswers && typeof s.freshAnswers === "object") ? s.freshAnswers : {}
+      };
+    }
+  }
+  return true;
+}
+
+// The answer shown for a question: a retry run tracks its own attempts.
+function getAnswer(qid) {
+  if (session && session.fresh) {
+    return session.freshAnswers ? session.freshAnswers[qid] : undefined;
+  }
+  return answers[qid];
+}
+
+function computeStats() {
+  const byLesson = {}, bySubject = {};
+  QUESTIONS_DB.forEach(function (q) {
+    const lk = lessonKeyOf(q);
+    if (!byLesson[lk]) byLesson[lk] = { total: 0, answered: 0, correct: 0 };
+    if (!bySubject[q.subj_id]) bySubject[q.subj_id] = { total: 0, answered: 0, correct: 0 };
+    byLesson[lk].total++;
+    bySubject[q.subj_id].total++;
+    const a = answers[q.id];
+    if (a) {
+      byLesson[lk].answered++;
+      bySubject[q.subj_id].answered++;
+      if (a === q.answer) { byLesson[lk].correct++; bySubject[q.subj_id].correct++; }
+    }
+  });
+  return { byLesson: byLesson, bySubject: bySubject };
+}
+
+// ---------- lobby ----------
+function initLobby() {
+  const stats = computeStats();
+  const container = document.getElementById("subjectsContainer");
+  container.innerHTML = "";
+
+  SUBJECTS_META.forEach(function (subj) {
+    const subjQs = QUESTIONS_DB.filter(function (q) { return q.subj_id === subj.id; });
+    if (!subjQs.length) return;
+
+    const lessonMap = new Map();
+    subjQs.forEach(function (q) {
+      const key = lessonKeyOf(q);
+      if (!lessonMap.has(key)) {
+        lessonMap.set(key, { key: key, lesson_num: q.lesson_num, lesson_title: q.lesson_title, count: 0 });
+      }
+      lessonMap.get(key).count++;
+    });
+
+    const sStat = stats.bySubject[subj.id] || { total: 0, answered: 0, correct: 0 };
+    const subjDone = sStat.answered >= sStat.total && sStat.total > 0;
+
+    const card = document.createElement("div");
+    card.className = "subject-card";
+
+    const header = document.createElement("div");
+    header.className = "subject-header";
+    header.innerHTML =
+      '<div class="subject-title">' +
+        '<span class="dot ' + subj.dot + '"></span>' +
+        '<span>' + esc(subj.name) + '</span>' +
+        '<span class="subj-badge">(' + lessonMap.size + ' Lessons &bull; ' + sStat.total + ' MCQs)</span>' +
+        '<span class="subject-progress' + (subjDone ? ' done' : '') + '">' + sStat.answered + ' / ' + sStat.total + ' answered</span>' +
+      '</div>' +
+      '<div class="btn-group" id="btns_' + subj.id + '"></div>';
+
+    const btnAll = document.createElement("button");
+    btnAll.type = "button";
+    btnAll.textContent = "Select All " + subj.name.split(' ')[0];
+    btnAll.onclick = function () { toggleSubject(subj.id, true); };
+    const btnNone = document.createElement("button");
+    btnNone.type = "button";
+    btnNone.textContent = "Deselect";
+    btnNone.onclick = function () { toggleSubject(subj.id, false); };
+    const btnWrap = header.querySelector(".btn-group");
+    btnWrap.appendChild(btnAll);
+    btnWrap.appendChild(btnNone);
+
+    const grid = document.createElement("div");
+    grid.className = "lessons-grid";
+
+    lessonMap.forEach(function (lesson) {
+      const ls = stats.byLesson[lesson.key] || { total: 0, answered: 0, correct: 0 };
+      const done = ls.total > 0 && ls.answered >= ls.total;
+      const item = document.createElement("div");
+      item.className = "lesson-item" + (done ? " completed" : "");
+      item.id = "card_" + lesson.key;
+      item.onclick = function () { toggleLesson(lesson.key); };
+      item.innerHTML =
+        '<div class="lesson-left">' +
+          '<input type="checkbox" id="chk_' + lesson.key + '">' +
+          '<div>' +
+            '<span class="lesson-num">Lesson ' + lesson.lesson_num +
+              (done ? ' <span class="done-tag">&#10003; Completed</span>' : '') +
+            '</span>' +
+            '<span class="lesson-name">' + esc(lesson.lesson_title) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="q-count-pill">' + ls.answered + ' / ' + ls.total + '</span>';
+      grid.appendChild(item);
+    });
+
+    card.appendChild(header);
+    card.appendChild(grid);
+    container.appendChild(card);
+  });
+}
+
+function refreshOverview() {
+  let answered = 0, correct = 0;
+  QUESTIONS_DB.forEach(function (q) {
+    const a = answers[q.id];
+    if (a) { answered++; if (a === q.answer) correct++; }
+  });
+  const total = QUESTIONS_DB.length;
+  document.getElementById("overallText").innerHTML =
+    'Overall: <b>' + answered + '</b> / ' + total + ' answered &bull; <b>' + correct + '</b> correct';
+  document.getElementById("overallBar").style.width = (total ? (answered / total) * 100 : 0) + "%";
+  updateResumeButton();
+}
+
+function updateResumeButton() {
+  const btn = document.getElementById("resumeBtn");
+  if (session && session.ids && session.ids.length) {
+    btn.style.display = "inline-block";
+    btn.textContent = session.finished
+      ? "View Last Result (" + session.ids.length + " Qs)"
+      : "Resume Quiz (Q " + ((session.idx | 0) + 1) + " / " + session.ids.length + ")";
+  } else {
+    btn.style.display = "none";
+  }
+}
+
+function toggleLesson(key) {
+  if (selectedLessons.has(key)) selectedLessons.delete(key);
+  else selectedLessons.add(key);
+  syncSelectionUI();
+}
+
+function toggleSubject(subjId, state) {
+  QUESTIONS_DB.forEach(function (q) {
+    if (q.subj_id !== subjId) return;
+    const key = lessonKeyOf(q);
+    if (state) selectedLessons.add(key);
+    else selectedLessons.delete(key);
+  });
+  syncSelectionUI();
+}
+
+function selectAll(state) {
+  QUESTIONS_DB.forEach(function (q) {
+    const key = lessonKeyOf(q);
+    if (state) selectedLessons.add(key);
+    else selectedLessons.delete(key);
+  });
+  syncSelectionUI();
+}
+
+function syncSelectionUI() {
+  QUESTIONS_DB.forEach(function (q) {
+    const key = lessonKeyOf(q);
+    const card = document.getElementById("card_" + key);
+    const chk = document.getElementById("chk_" + key);
+    if (card && chk) {
+      const on = selectedLessons.has(key);
+      card.classList.toggle("checked", on);
+      chk.checked = on;
+    }
+  });
+  const count = QUESTIONS_DB.filter(function (q) { return selectedLessons.has(lessonKeyOf(q)); }).length;
+  document.getElementById("selectedCount").textContent = count;
+  document.getElementById("startBtn").disabled = count === 0;
+  saveProgress();
+}
+
+function showLobbyView() {
+  document.getElementById("quizView").style.display = "none";
+  document.getElementById("lobbyView").style.display = "block";
+  initLobby();
+  syncSelectionUI();
+  refreshOverview();
+}
+
+// ---------- quiz session ----------
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function openSession() {
+  if (!session) { showLobbyView(); return; }
+  const rebuilt = [];
+  session.ids.forEach(function (id) {
+    const q = Q_MAP.get(id);
+    if (!q) return;
+    const letters = Object.keys(q.options).sort();
+    let order = session.orders ? session.orders[id] : null;
+    if (!Array.isArray(order) || order.length !== letters.length || order.some(function (l) { return !(l in q.options); })) {
+      order = letters;
+    }
+    rebuilt.push(Object.assign({}, q, { displayOrder: order }));
+  });
+  if (!rebuilt.length) { session = null; showLobbyView(); return; }
+  activeQuiz = rebuilt;
+  currentIndex = Math.min(Math.max(0, session.idx | 0), activeQuiz.length - 1);
+  document.getElementById("lobbyView").style.display = "none";
+  document.getElementById("quizView").style.display = "block";
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+  buildDots();
+  renderQuestion();
+  if (session.finished) showSummary();
+}
+
+function startQuiz() {
+  const pool = QUESTIONS_DB.filter(function (q) { return selectedLessons.has(lessonKeyOf(q)); });
+  if (!pool.length) return;
+
+  const doShuffleQ = document.getElementById("shuffleQuestions").checked;
+  const doShuffleOpt = document.getElementById("shuffleOptions").checked;
+  const ordered = doShuffleQ ? shuffleArray(pool) : pool.slice();
+  const orders = {};
+  ordered.forEach(function (q) {
+    const letters = Object.keys(q.options).sort();
+    orders[q.id] = doShuffleOpt ? shuffleArray(letters) : letters;
+  });
+
+  let firstUnanswered = -1;
+  for (let i = 0; i < ordered.length; i++) {
+    if (!answers[ordered[i].id]) { firstUnanswered = i; break; }
+  }
+  session = {
+    ids: ordered.map(function (q) { return q.id; }),
+    orders: orders,
+    idx: firstUnanswered >= 0 ? firstUnanswered : 0,
+    finished: false,
+    fresh: false,
+    freshAnswers: {}
+  };
+  saveProgress();
+  openSession();
+}
+
+function resumeQuiz() {
+  if (session) openSession();
+}
+
+function restartCurrent() {
+  if (!activeQuiz.length) return;
+  if (!confirm("Restart this quiz? The answers you gave in this run will be cleared.")) return;
+  if (session.fresh) {
+    session.freshAnswers = {};
+  } else {
+    activeQuiz.forEach(function (q) { delete answers[q.id]; });
+  }
+  session.idx = 0;
+  session.finished = false;
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+  buildDots();
+  saveProgress();
+  renderQuestion();
+}
+
+function retryWrongOnly() {
+  const ids = activeQuiz.filter(function (q) {
+    const a = getAnswer(q.id);
+    return a && a !== q.answer;
+  }).map(function (q) { return q.id; });
+  if (!ids.length) return;
+  const orders = {};
+  ids.forEach(function (id) { orders[id] = Object.keys(Q_MAP.get(id).options).sort(); });
+  session = { ids: ids, orders: orders, idx: 0, finished: false, fresh: true, freshAnswers: {} };
+  saveProgress();
+  openSession();
+}
+
+function backToLobby() {
+  if (session) session.idx = currentIndex;
+  saveProgress();
+  showLobbyView();
+}
+
+function clearAllProgress() {
+  if (!confirm("Clear all saved progress? Every answer, the selected lessons and your place in the quiz will be deleted.")) return;
+  try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+  answers = {};
+  session = null;
+  selectedLessons = new Set();
+  QUESTIONS_DB.forEach(function (q) { selectedLessons.add(lessonKeyOf(q)); });
+  showLobbyView();
+  saveProgress();
+}
+
+// ---------- rendering ----------
+function buildDots() {
+  const dotsWrap = document.getElementById("qDots");
+  dotsWrap.innerHTML = "";
+  activeQuiz.forEach(function (_, idx) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "q-dot";
+    b.textContent = idx + 1;
+    b.onclick = function () {
+      document.getElementById("summaryCard").style.display = "none";
+      document.getElementById("questionCard").style.display = "block";
+      currentIndex = idx;
+      if (session) { session.idx = idx; session.finished = false; }
+      saveProgress();
+      renderQuestion();
+    };
+    dotsWrap.appendChild(b);
+  });
+}
+
+function updateStats() {
+  let ok = 0, bad = 0, answered = 0;
+  activeQuiz.forEach(function (q) {
+    const a = getAnswer(q.id);
+    if (a) {
+      answered++;
+      if (a === q.answer) ok++; else bad++;
+    }
+  });
+  document.getElementById("qCounter").textContent = "Q " + (currentIndex + 1) + " / " + activeQuiz.length;
+  document.getElementById("answeredCounter").textContent = "Answered: " + answered + " / " + activeQuiz.length;
+  document.getElementById("okCounter").textContent = "Correct: " + ok;
+  document.getElementById("badCounter").textContent = "Wrong: " + bad;
+  document.getElementById("progressBar").style.width =
+    (activeQuiz.length ? (answered / activeQuiz.length) * 100 : 0) + "%";
+
+  const dots = document.getElementById("qDots").children;
+  for (let i = 0; i < dots.length; i++) {
+    dots[i].classList.toggle("active", i === currentIndex);
+    dots[i].classList.remove("ans-ok", "ans-bad");
+    if (!activeQuiz[i]) continue;
+    const a = getAnswer(activeQuiz[i].id);
+    if (a) dots[i].classList.add(a === activeQuiz[i].answer ? "ans-ok" : "ans-bad");
+  }
+}
+
+function renderQuestion() {
+  const q = activeQuiz[currentIndex];
+  document.getElementById("qTopicTag").textContent = q.subj_name + " • Lesson " + q.lesson_num + ": " + q.lesson_title;
+  document.getElementById("qOrigRef").textContent = "Lesson Q#" + q.q_num;
+  document.getElementById("qStem").textContent = q.stem;
+
+  const optsList = document.getElementById("optionsList");
+  optsList.innerHTML = "";
+
+  const chosen = getAnswer(q.id);
+
+  q.displayOrder.forEach(function (origLetter, posIdx) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.dataset.orig = origLetter;
+    btn.disabled = Boolean(chosen);
+
+    if (chosen) {
+      if (origLetter === q.answer) btn.classList.add("correct");
+      else if (origLetter === chosen) btn.classList.add("wrong");
+    }
+
+    const label = document.createElement("span");
+    label.className = "opt-letter";
+    label.textContent = OPTION_LABELS[posIdx] || String(posIdx + 1);
+    const text = document.createElement("span");
+    text.textContent = q.options[origLetter];
+    btn.appendChild(label);
+    btn.appendChild(text);
+    btn.onclick = function () { selectAnswer(origLetter); };
+    optsList.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedbackBanner");
+  if (chosen) {
+    const correctDisplayChar = OPTION_LABELS[q.displayOrder.indexOf(q.answer)] || "?";
+    if (chosen === q.answer) {
+      fb.className = "feedback-banner ok";
+      fb.textContent = "Correct! (" + correctDisplayChar + ") " + q.options[q.answer];
+    } else {
+      fb.className = "feedback-banner bad";
+      fb.textContent = "Incorrect. Correct Answer: (" + correctDisplayChar + ") " + q.options[q.answer];
+    }
+  } else {
+    fb.className = "feedback-banner";
+    fb.textContent = "";
+  }
+
+  document.getElementById("prevBtn").disabled = currentIndex === 0;
+  document.getElementById("nextBtn").textContent =
+    currentIndex === activeQuiz.length - 1 ? "Finish \u2192" : "Next \u2192";
+
+  updateStats();
+}
+
+function selectAnswer(origLetter) {
+  const q = activeQuiz[currentIndex];
+  if (getAnswer(q.id)) return;
+  answers[q.id] = origLetter;
+  if (session && session.fresh) session.freshAnswers[q.id] = origLetter;
+  saveProgress();
+  renderQuestion();
+
+  if (document.getElementById("autoAdvance").checked && origLetter === q.answer) {
+    setTimeout(function () {
+      if (currentIndex < activeQuiz.length - 1) goQuestion(1);
+      else showSummary();
+    }, 550);
+  }
+}
+
+function goQuestion(delta) {
+  const nxt = currentIndex + delta;
+  if (nxt < 0) return;
+  if (nxt >= activeQuiz.length) { showSummary(); return; }
+  document.getElementById("summaryCard").style.display = "none";
+  document.getElementById("questionCard").style.display = "block";
+  currentIndex = nxt;
+  if (session) { session.idx = nxt; session.finished = false; }
+  saveProgress();
+  renderQuestion();
+}
+
+function showSummary() {
+  let ok = 0, wrong = 0, unanswered = 0;
+  activeQuiz.forEach(function (q) {
+    const a = getAnswer(q.id);
+    if (!a) unanswered++;
+    else if (a === q.answer) ok++;
+    else wrong++;
+  });
+  const total = activeQuiz.length;
+  const pct = total ? Math.round((ok / total) * 100) : 0;
+
+  document.getElementById("questionCard").style.display = "none";
+  document.getElementById("summaryCard").style.display = "block";
+  document.getElementById("finalScoreText").textContent = pct + "% (" + ok + " / " + total + ")";
+  document.getElementById("finalDetailText").textContent =
+    "Correct: " + ok + " \u2022 Wrong: " + wrong + " \u2022 Unanswered: " + unanswered +
+    " \u2014 progress is saved on this device";
+  document.getElementById("retryWrongBtn").style.display = wrong > 0 ? "inline-block" : "none";
+  if (session) { session.finished = true; session.idx = currentIndex; }
+  saveProgress();
+  updateStats();
+}
+
+document.addEventListener("keydown", function (e) {
+  if (document.getElementById("quizView").style.display !== "block") return;
+  if (e.key === "ArrowRight") { goQuestion(1); return; }
+  if (e.key === "ArrowLeft") { goQuestion(-1); return; }
+  const idx = ["a", "b", "c", "d", "e", "f"].indexOf(String(e.key).toLowerCase());
+  if (idx !== -1 && activeQuiz[currentIndex] && idx < activeQuiz[currentIndex].displayOrder.length) {
+    selectAnswer(activeQuiz[currentIndex].displayOrder[idx]);
+  }
+});
+
+// ---------- boot ----------
+(function boot() {
+  const had = loadProgress();
+  if (!had || !selectedLessons.size) {
+    QUESTIONS_DB.forEach(function (q) { selectedLessons.add(lessonKeyOf(q)); });
+  }
+  initLobby();
+  syncSelectionUI();
+  refreshOverview();
+  if (session) openSession();
+  else showLobbyView();
+})();
+</script>
+<script>
+window.addEventListener('load', function(){
+  setTimeout(function(){
+    (function(){
+      try{
+        fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/final-cns',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+        var seen = false;
+        try{ seen = !!localStorage.getItem('abacus-final-cns-unique'); }catch(e){}
+        if(!seen){
+          try{
+            fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/final-cns-unique',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+            try{ localStorage.setItem('abacus-final-cns-unique','1'); }catch(e){}
+          }catch(e){}
+        }
+      }catch(e){}
+    })();
+  }, 1200);
+});
+</script>
+</body>
+</html>
