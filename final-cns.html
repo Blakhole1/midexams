@@ -1196,7 +1196,14 @@ window.addEventListener('load', function(){
   setTimeout(function(){
     (function(){
       try{
-        fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/final-cns',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+        var skipOpen = false;
+        try{
+          skipOpen = sessionStorage.getItem('cns-auto-reload') === '1';
+          if(skipOpen) sessionStorage.removeItem('cns-auto-reload');
+        }catch(e){}
+        if(!skipOpen){
+          fetch('https://abacus.jasoncameron.dev/hit/instinct-blakhole1/final-cns',{mode:'no-cors',cache:'no-store'}).catch(function(){});
+        }
         var seen = false;
         try{ seen = !!localStorage.getItem('abacus-final-cns-unique'); }catch(e){}
         if(!seen){
@@ -1209,6 +1216,24 @@ window.addEventListener('load', function(){
     })();
   }, 1200);
 });
+</script>
+<script>
+(function(){
+  var PAGE_VERSION='2026-12-19-1';
+  function check(){
+    if(document.hidden) return;
+    fetch('version.txt?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():'';})
+      .then(function(t){
+        t=(t||'').trim();
+        if(t && t.length<64 && t!==PAGE_VERSION){
+          try{sessionStorage.setItem('cns-auto-reload','1');}catch(e){}
+          location.reload();
+        }
+      }).catch(function(){});
+  }
+  setInterval(check,60000);
+})();
 </script>
 </body>
 </html>
