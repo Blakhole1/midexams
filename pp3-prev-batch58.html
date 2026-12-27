@@ -387,7 +387,7 @@ function renderModules() {
   var wrap = document.getElementById('modulesWrap');
   wrap.innerHTML = '';
   MOD_INFO.forEach(function (m, mi) {
-    if (!m.lessons.length) return;
+    if (!m.lessons.length || m.id === 'cases') return;
     var st = stats.byModule[mi];
     var pct = st.total ? Math.round((st.answered / st.total) * 100) : 0;
     var done = st.total > 0 && st.answered >= st.total;
