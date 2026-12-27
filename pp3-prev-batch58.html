@@ -136,6 +136,17 @@ button.danger{color:#fca5a5;border-color:rgba(239,68,68,.35)}
 .empty{color:var(--muted);font-size:.86rem;padding:14px 0}
 footer.foot{text-align:center;font-size:.72rem;color:#64748b;margin-top:26px}
 
+.cases-card .module-head{cursor:pointer}
+.cases-card .chevron{font-size:.75rem;color:var(--muted);margin-left:4px}
+.case-grid-compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;margin-top:14px}
+.case-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 2px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-weight:800;line-height:1.1}
+.case-cell .cc-num{font-size:.86rem}
+.case-cell .cc-prog{font-size:.6rem;color:var(--muted);font-weight:600}
+.case-cell.part{border-color:rgba(251,191,36,.45)}
+.case-cell.done{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.45)}
+.case-cell.done .cc-prog{color:var(--ok)}
+.case-cell:hover{border-color:#475569}
+
 </style>
 </head>
 <body>
@@ -165,8 +176,7 @@ footer.foot{text-align:center;font-size:.72rem;color:#64748b;margin-top:26px}
   <div id="lobbyView">
     <div class="section-title"><h2>Departments</h2><span>tap a lesson to include it, or start a whole module</span></div>
     <div id="modulesWrap"></div>
-    <div class="section-title"><h2>Clinical cases</h2><span>50 cases &bull; 5 questions each</span></div>
-    <div class="cases-grid" id="casesGrid"></div>
+    <div id="casesSection"></div>
     <div class="section-title"><h2>EMQ</h2><span id="emqMini"></span></div>
     <button type="button" onclick="showEmqList()">Open the 17 matching sets &rarr;</button>
   </div>
@@ -453,28 +463,64 @@ function renderModules() {
   });
 }
 
+var casesOpen = false;
+function toggleCases(force) {
+  casesOpen = (typeof force === 'boolean') ? force : !casesOpen;
+  renderCases();
+}
 function renderCases() {
-  var wrap = document.getElementById('casesGrid');
-  wrap.innerHTML = '';
-  var stats = computeStats();
+  var host = document.getElementById('casesSection');
+  var total = 0, answered = 0, correct = 0, doneCount = 0;
   CASE_LIST.forEach(function (c) {
-    var answered = 0, correct = 0;
+    total += c.ids.length;
+    var a = 0;
     c.ids.forEach(function (id) {
-      var a = answers[id];
-      if (a) { answered++; if (a === QMAP.get(id).a) correct++; }
+      if (answers[id]) { answered++; a++; if (answers[id] === QMAP.get(id).a) correct++; }
     });
-    var done = answered >= c.ids.length;
-    var card = document.createElement('div');
-    card.className = 'case-card' + (done ? ' completed' : '');
-    card.id = 'case_' + c.n;
-    card.onclick = function () { startCase(c.n); };
-    card.innerHTML =
-      '<div class="case-top"><span class="case-num">Case ' + c.n +
-        (done ? '<span class="tick">&#10003;</span>' : '') + '</span>' +
-        '<span class="case-score">' + answered + '/' + c.ids.length + '</span></div>' +
-      '<p class="case-scenario">' + esc(c.scenario) + '</p>' +
-      '<button type="button" class="case-open">Open ' + c.ids.length + ' questions &rarr;</button>';
-    wrap.appendChild(card);
+    if (a >= c.ids.length) doneCount++;
+  });
+  var pct = total ? Math.round((answered / total) * 100) : 0;
+  var allDone = total > 0 && answered >= total;
+  host.innerHTML =
+    '<div class="module-card cases-card" style="--accent:var(--cases)">' +
+      '<div class="module-head" id="casesHead">' +
+        '<div class="ring">' + ringSvg(total ? answered / total : 0) +
+          (allDone ? '<span class="ring-tick">&#10003;</span>' : '<span class="ring-label">' + pct + '%</span>') +
+        '</div>' +
+        '<div class="module-titles">' +
+          '<h3><span class="dot"></span>Clinical Cases' +
+            (allDone ? ' <span class="done-tag">&#10003; Complete</span>' : '') +
+            ' <span class="chevron">' + (casesOpen ? '&#9662;' : '&#9656;') + '</span></h3>' +
+          '<p>' + CASE_LIST.length + ' cases &bull; ' + total + ' MCQs &bull; ' + answered + ' answered' +
+            (answered ? ' &bull; ' + correct + ' correct' : '') + ' &bull; ' + doneCount + '/' + CASE_LIST.length + ' cases done</p>' +
+        '</div>' +
+        '<div class="module-actions"><button type="button" id="casesToggleBtn">' +
+          (casesOpen ? 'Hide the cases' : 'Show all ' + CASE_LIST.length + ' cases') + '</button></div>' +
+      '</div>' +
+      '<div class="case-grid-compact" id="casesGrid"' + (casesOpen ? '' : ' style="display:none"') + '></div>' +
+    '</div>';
+
+  var head = document.getElementById('casesHead');
+  head.onclick = function () { toggleCases(); };
+  var btn = document.getElementById('casesToggleBtn');
+  btn.onclick = function (ev) { ev.stopPropagation(); toggleCases(); };
+
+  var grid = document.getElementById('casesGrid');
+  CASE_LIST.forEach(function (c) {
+    var a = 0, ok = 0;
+    c.ids.forEach(function (id) {
+      if (answers[id]) { a++; if (answers[id] === QMAP.get(id).a) ok++; }
+    });
+    var done = a >= c.ids.length;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'case-cell' + (done ? ' done' : (a ? ' part' : ''));
+    b.id = 'case_' + c.n;
+    b.title = c.scenario;
+    b.innerHTML = '<span class="cc-num">' + c.n + (done ? ' &#10003;' : '') + '</span>' +
+                  '<span class="cc-prog">' + a + '/' + c.ids.length + '</span>';
+    b.onclick = function (ev) { ev.stopPropagation(); startCase(c.n); };
+    grid.appendChild(b);
   });
 }
 
@@ -849,7 +895,8 @@ function showEmqList() {
   });
   showView('emqListView');
 }
-function openEmqSet(num) {
+function openEmqSet(num, keepScroll) {
+  var sy = window.scrollY;
   var set = null;
   EMQ.forEach(function (s) { if (s.n === num) set = s; });
   if (!set) return;
@@ -866,6 +913,7 @@ function openEmqSet(num) {
     var chosen = emqAns[key];
     var box = document.createElement('div');
     box.className = 'emq-stem';
+    box.id = 'es_' + set.n + '_' + st.n;
     var head = document.createElement('div');
     head.className = 'es-text';
     head.innerHTML = '<span class="es-num">' + st.n + '.</span>' + esc(st.s);
@@ -895,14 +943,20 @@ function openEmqSet(num) {
     wrap.appendChild(box);
   });
   showView('emqSetView');
-  window.scrollTo(0, 0);
+  if (keepScroll) window.scrollTo(0, sy);
+  else window.scrollTo(0, 0);
 }
 function pickEmq(set, st, letter) {
   var key = set.n + '#' + st.n;
   if (emqAns[key]) return;
   emqAns[key] = letter;
   saveEmq();
-  openEmqSet(set.n);
+  openEmqSet(set.n, true);
+  var box = document.getElementById('es_' + set.n + '_' + st.n);
+  if (box) {
+    box.setAttribute('tabindex', '-1');
+    try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); }
+  }
 }
 
 /* ---------- keyboard ---------- */
@@ -958,7 +1012,7 @@ window.addEventListener('load', function () {
 </script>
 <script>
 (function () {
-  var PAGE_VERSION = '2026-12-27-1';
+  var PAGE_VERSION = '2026-12-27-2';
   function check() {
     if (document.hidden) return;
     fetch('pp3-version.txt?t=' + Date.now(), {cache: 'no-store'})
