@@ -79,8 +79,6 @@ button.danger{color:#fca5a5;border-color:rgba(239,68,68,.35)}
 .counters span{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px 9px}
 .counters .c-ok{color:var(--ok)}
 .counters .c-bad{color:var(--bad)}
-.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:.95rem;color:var(--warn);background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:5px 12px}
-.timer.low{color:var(--bad);background:var(--bad-bg);border-color:rgba(239,68,68,.4)}
 .question-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 16px}
 .q-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:12px}
 .q-meta .tag{color:var(--accent,#38bdf8)}
@@ -147,6 +145,9 @@ footer.foot{text-align:center;font-size:.72rem;color:#64748b;margin-top:26px}
 .case-cell.done .cc-prog{color:var(--ok)}
 .case-cell:hover{border-color:#475569}
 
+button.sel-clear{background:transparent;border-style:dashed;color:var(--muted)}
+button.sel-clear:hover{color:#fff;border-color:#64748b}
+
 </style>
 </head>
 <body>
@@ -165,9 +166,9 @@ footer.foot{text-align:center;font-size:.72rem;color:#64748b;margin-top:26px}
   <div class="actionbar" id="actionBar">
     <button type="button" class="primary" id="startBtn" onclick="startSelected()">Start selected</button>
     <button type="button" id="resumeBtn" style="display:none" onclick="openSession()">Resume</button>
-    <button type="button" id="mockBtn" onclick="startMock()">Mock exam (40)</button>
     <button type="button" id="mistakesBtn" onclick="startMistakes()">My mistakes</button>
     <button type="button" id="emqBtn" onclick="showEmqList()">EMQ sets (17)</button>
+    <button type="button" class="ghost sel-clear" id="clearSelBtn" title="Untick every lesson and case. Your saved answers stay." onclick="clearSelection()">Clear all</button>
     <span class="spacer"></span>
     <button type="button" class="danger ghost" onclick="clearProgress()">Clear progress</button>
   </div>
@@ -188,7 +189,6 @@ footer.foot{text-align:center;font-size:.72rem;color:#64748b;margin-top:26px}
         <button type="button" onclick="showLobby()">&larr; Lobby</button>
         <span class="counters" id="quizTitle" style="background:none;border:none;padding:0"></span>
       </div>
-      <div class="timer" id="mockTimer" style="display:none">Time 30:00</div>
     </div>
     <div class="counters" style="margin-bottom:10px">
       <span id="qCounter">Q 1 / 1</span>
@@ -304,7 +304,6 @@ var selected = new Set();          /* lesson keys chosen for a normal session */
 var answers = {};                  /* question id -> chosen letter, saved */
 var session = null;                /* {ids, idx, finished, mode, fresh, endsAt, duration} */
 var emqAns = {};                   /* "set#stem" -> letter */
-var mockTimerId = null;
 var activeQuiz = [];
 var currentIndex = 0;
 
@@ -312,7 +311,7 @@ var currentIndex = 0;
 function saveProgress() {
   try {
     var s = null;
-    if (session && session.mode !== 'mock') {
+    if (session) {
       s = { ids: session.ids, idx: session.idx, finished: !!session.finished, mode: session.mode };
     }
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({
@@ -357,7 +356,7 @@ function saveEmq() {
   try { localStorage.setItem(EMQ_KEY, JSON.stringify(emqAns)); } catch (e) {}
 }
 function getAnswer(qid) {
-  if (session && (session.mode === 'mistakes' || session.mode === 'mock')) return session.fresh[qid];
+  if (session && session.mode === 'mistakes') return session.fresh[qid];
   return answers[qid];
 }
 
@@ -579,6 +578,12 @@ function syncSelectionUI() {
   document.getElementById('startBtn').textContent = 'Start selected (' + selCount + ')';
   document.getElementById('startBtn').disabled = selCount === 0;
 }
+function clearSelection() {
+  selected.clear();
+  syncSelectionUI();
+  var btn = document.getElementById('clearSelBtn');
+  if (btn) { btn.textContent = 'Selection cleared'; setTimeout(function () { btn.textContent = 'Clear all'; }, 1600); }
+}
 function toggleLesson(k) {
   if (selected.has(k)) selected.delete(k); else selected.add(k);
   syncSelectionUI();
@@ -598,7 +603,6 @@ function showView(name) {
   window.scrollTo(0, 0);
 }
 function showLobby() {
-  stopMockTimer();
   renderModules();
   renderCases();
   refreshOverview();
@@ -636,20 +640,6 @@ function startMistakes() {
   if (!ids.length) return;
   beginSession(ids, 'mistakes');
 }
-function startMock() {
-  stopMockTimer();
-  var pool = Q.map(function (q) { return q.i; });
-  var picked = [];
-  var copy = pool.slice();
-  for (var i = copy.length - 1; i > 0; i--) {
-    var j = Math.floor(Math.random() * (i + 1));
-    var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
-  }
-  picked = copy.slice(0, 40);
-  session = { ids: picked, idx: 0, finished: false, mode: 'mock', fresh: {},
-              duration: 30 * 60 * 1000, endsAt: Date.now() + 30 * 60 * 1000 };
-  openSession();
-}
 function openSession() {
   if (!session || !session.ids.length) { showLobby(); return; }
   activeQuiz = session.ids.map(function (id) { return QMAP.get(id); }).filter(Boolean);
@@ -658,15 +648,12 @@ function openSession() {
   document.getElementById('summaryCard').style.display = 'none';
   document.getElementById('questionCard').style.display = 'block';
   document.getElementById('quizTitle').textContent = sessionTitle();
-  document.getElementById('mockTimer').style.display = (session.mode === 'mock') ? 'inline-block' : 'none';
-  if (session.mode === 'mock') startMockTimer();
   buildDots();
   if (session.finished) { renderQuestion(); showSummary(); }
   else renderQuestion();
 }
 function sessionTitle() {
   if (!session) return '';
-  if (session.mode === 'mock') return 'Mock exam \u2014 40 random questions';
   if (session.mode === 'mistakes') return 'My mistakes \u2014 ' + session.ids.length + ' questions';
   if (session.mode === 'case') {
     var c = activeQuiz.length ? activeQuiz[0] : null;
@@ -782,9 +769,7 @@ function renderQuestion() {
 function selectAnswer(letter) {
   var q = activeQuiz[currentIndex];
   if (!q || getAnswer(q.i)) return;
-  if (session.mode === 'mock') {
-    session.fresh[q.i] = letter;
-  } else if (session.mode === 'mistakes') {
+  if (session.mode === 'mistakes') {
     session.fresh[q.i] = letter;
     if (letter === q.a) { answers[q.i] = letter; saveProgress(); }
   } else {
@@ -824,18 +809,13 @@ function showSummary() {
   var pct = total ? Math.round((ok / total) * 100) : 0;
   document.getElementById('questionCard').style.display = 'none';
   document.getElementById('summaryCard').style.display = 'block';
-  document.getElementById('summaryTitle').textContent =
-    session.mode === 'mock' ? 'Mock exam result' : 'Session result';
+  document.getElementById('summaryTitle').textContent = 'Session result';
   document.getElementById('finalScoreText').textContent = pct + '% (' + ok + ' / ' + total + ')';
   document.getElementById('finalDetailText').textContent =
     'Correct: ' + ok + ' \u2022 Wrong: ' + wrong + ' \u2022 Unanswered: ' + unanswered +
-    (session.mode === 'mock'
-      ? ' \u2014 mock exam answers are not saved to your progress'
-      : ' \u2014 progress is saved on this device');
-  document.getElementById('retryWrongBtn').style.display =
-    (wrong > 0 && session.mode !== 'mock') ? 'inline-block' : 'none';
-  if (session.mode === 'mock') stopMockTimer();
-  else { session.finished = true; session.idx = currentIndex; saveProgress(); }
+    ' \u2014 progress is saved on this device';
+  document.getElementById('retryWrongBtn').style.display = wrong > 0 ? 'inline-block' : 'none';
+  session.finished = true; session.idx = currentIndex; saveProgress();
   updateStats();
 }
 function retryWrongInSession() {
@@ -845,26 +825,6 @@ function retryWrongInSession() {
   }).map(function (q) { return q.i; });
   if (!ids.length) return;
   beginSession(ids, 'mistakes');
-}
-
-/* ---------- mock exam timer ---------- */
-function startMockTimer() {
-  stopMockTimer();
-  tickMock();
-  mockTimerId = setInterval(tickMock, 500);
-}
-function stopMockTimer() {
-  if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
-}
-function tickMock() {
-  if (!session || session.mode !== 'mock' || !session.endsAt) return;
-  var left = Math.max(0, session.endsAt - Date.now());
-  var mm = Math.floor(left / 60000);
-  var ss = Math.floor((left % 60000) / 1000);
-  var el = document.getElementById('mockTimer');
-  el.textContent = 'Time ' + mm + ':' + (ss < 10 ? '0' + ss : ss);
-  el.classList.toggle('low', left < 5 * 60000);
-  if (left <= 0) { stopMockTimer(); showSummary(); }
 }
 
 /* ---------- progress reset ---------- */
@@ -880,7 +840,6 @@ function clearProgress() {
 
 /* ---------- EMQ ---------- */
 function showEmqList() {
-  stopMockTimer();
   var wrap = document.getElementById('emqGrid');
   wrap.innerHTML = '';
   EMQ.forEach(function (set) {
@@ -975,7 +934,7 @@ document.addEventListener('keydown', function (e) {
 /* ---------- boot ---------- */
 (function boot() {
   var had = loadProgress();
-  if (!had || !selected.size) {
+  if (!had) {
     Q.forEach(function (q) { selected.add(lkey(q)); });
   }
   renderModules();
@@ -1012,7 +971,7 @@ window.addEventListener('load', function () {
 </script>
 <script>
 (function () {
-  var PAGE_VERSION = '2026-12-27-2';
+  var PAGE_VERSION = '2026-12-27-4';
   function check() {
     if (document.hidden) return;
     fetch('pp3-version.txt?t=' + Date.now(), {cache: 'no-store'})
